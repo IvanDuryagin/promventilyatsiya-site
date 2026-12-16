@@ -9,11 +9,12 @@
 | Путь | Назначение |
 |------|------------|
 | `index.html`, `consent.html`, `privacy.html` | Страницы сайта |
-| `order.html`, `order.js` | Калькулятор и спецификация заказа |
+| `order.html`, `order.js` | Калькулятор и спецификация заказа (палитра, чертежи, площадь) |
+| `img/parts/*.svg`, `img/parts/icons.js` | Чертежи деталей и иконки палитры (перенесены из `vent-calc`) |
 | `bim.html`, `bim.js` | BIM-моделлер (промпт → параметры → IFC/GLB) |
 | `script.js`, `style.css` | Общие скрипты (тема, уведомления, чат, лайтбокс) и стили |
 | `bim-library.zip` | BIM-библиотека: 26 объектов `.gsm` для ArchiCAD |
-| `models/*.glb` | 3D-превью для `<model-viewer>` в калькуляторе |
+| `models/*.glb` | Старые GLB-превью (калькулятором больше не используются — превью теперь SVG) |
 | `server.js` | Node.js/Express-бэкенд |
 | `bim-generator/` | Python-микросервис генерации геометрии (FastAPI + ifcopenshell) |
 | `schema.sql` | Таблица `bim_generations` (журнал генераций, задел под PostgreSQL) |
@@ -68,13 +69,43 @@ node server.js
 | Метод | Путь | Описание |
 |-------|------|----------|
 | `POST` | `/api/chat` | Чат-консультант GigaChat |
-| `GET` | `/api/elements` | Каталог элементов для калькулятора |
-| `POST` | `/api/calculate` | Расчёт площади и цены позиции |
-| `POST` | `/api/export-order` | Выгрузка коммерческого предложения в `.xlsx` |
+| `GET` | `/api/elements` | Каталог элементов для калькулятора (у листьев — поле `inputs`) |
+| `POST` | `/api/calculate` | Площадь (м²) и строка «Параметры» позиции |
+| `POST` | `/api/export-order` | Выгрузка коммерческого предложения в `.xlsx` (4 колонки: Наименование, Параметры, Кол-во, Площадь) |
 | `POST` | `/api/lead` | Приём заявки с формы (проверяет согласие на обработку ПД) |
 | `POST` | `/api/bim/parse-prompt` | Разбор промпта в параметры детали (GigaChat, лимит 10 запросов/мин) |
 | `POST` | `/api/bim/generate` | Прокси → `POST /generate` генератора (IFC) |
 | `POST` | `/api/bim/preview` | Прокси → `POST /generate-glb` генератора (GLB) |
+
+### Калькулятор заказа (`order.html` + `order.js`)
+
+Калькулятор площадей перенесён из проекта `vent-calc`: те же формулы развёртки,
+справочник деталей, наборы полей и строка «Параметры». Цен, себестоимости и
+трудозатрат в КП сайта нет — только площадь (м²). Превью детали — статические
+SVG-чертежи `img/parts/<formula_type>.svg` (без `<model-viewer>` и `.glb`).
+
+`GET /api/elements` — массив узлов каталога; у листьев есть поле `inputs`:
+
+```json
+{ "diameter": true, "length": true, "autoLength": false,
+  "required": [], "uses": ["D", "L"], "known": true }
+```
+
+* `diameter` / `length` — показывать ли поля D и L;
+* `autoLength` — длина осевой линии считается по геометрии гиба
+  (`L = π·R_ос·α/180°`, у `elbow_exact` R = D, у `elbow_rect` R = A, α = 90°);
+* `required` — обязательные доп. размеры (помечаются `*` в форме);
+* `uses` — переменные, реально участвующие в формуле (фильтр колонки «Параметры»).
+
+`POST /api/calculate` — `{ element_id, diameter, length, extra_params }` → `{ area, params_text }`.
+Ошибка ввода (нет D или L, не заполнен обязательный размер) → `400 { error }`,
+неизвестный элемент → `404 { error }`.
+
+`POST /api/export-order` — `{ name, items: [{ element_id, diameter, length, extra_params, quantity }] }`
+→ `.xlsx`. Площадь сервер пересчитывает сам по тем же формулам; при ошибке в любой
+позиции отвечает `400 { error }` и файл не отдаёт. В файле ровно 4 колонки
+(Наименование | Параметры | Кол-во | Площадь (м²)), шапка с реквизитами ООО и
+строка «Итого, м²:».
 
 ### Python-микросервис (`bim-generator/main.py`)
 
@@ -153,7 +184,12 @@ curl -X POST http://localhost:3000/api/bim/generate -H "Content-Type: applicatio
 curl -X POST http://localhost:3000/api/bim/preview -H "Content-Type: application/json" \
   -d "{\"type\":\"round-tee\",\"params\":{\"diameter\":315,\"length\":600,\"thickness\":0.7}}" -o test.glb
 
-# 3. Библиотека отдаётся как статика
+# 3. Калькулятор площадей: площадь и строка «Параметры»
+curl -X POST http://localhost:3000/api/calculate -H "Content-Type: application/json" \
+  -d "{\"element_id\":2,\"diameter\":200,\"length\":1000}"
+# → {"area":0.6283185307179586,"params_text":"D=200, L=1000"}
+
+# 4. Библиотека отдаётся как статика
 curl -I http://localhost:3000/bim-library.zip
 ```
 

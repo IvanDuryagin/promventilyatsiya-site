@@ -5,19 +5,21 @@ promventilyaciya-site/
 ├── consent.html                   # Согласие на обработку персональных данных
 ├── privacy.html                   # Политика конфиденциальности
 ├── script.js                      # Общие скрипты (тема, уведомления, чат, лайтбокс)
-├── order.js                       # Логика калькулятора заказа
+├── order.js                       # Логика калькулятора заказа (палитра, чертежи, расчёт площади)
 ├── bim.js                         # Логика фронтенда BIM (промпт → IFC/GLB)
 ├── style.css                      # Общие стили сайта (в т.ч. блоки .bim-*)
 ├── server.js                      # Node.js/Express бэкенд
 ├── bim-library.zip                # BIM-библиотека: 26 объектов .gsm для ArchiCAD
-├── models/                        # GLB-превью элементов для <model-viewer>
+├── models/                        # Старые GLB-превью (калькулятором не используются)
 │   ├── воздуховод круглый.glb
 │   ├── воздуховод прямоугольный.glb
 │   ├── отвод круглый.glb
 │   ├── отвод прямоугольный.glb
 │   ├── тройник круглый.glb
 │   └── тройник прямоугольный.glb
-├── img/, fonts/                   # Изображения и шрифты сайта
+├── img/                           # Изображения сайта
+│   └── parts/                     # Чертежи деталей (*.svg) и иконки палитры (icons.js)
+├── fonts/                         # Шрифты сайта
 ├── bim-generator/                 # Python-микросервис (FastAPI + IFC4)
 │   ├── elements/                  # Модули генерации геометрии
 │   │   ├── __init__.py
@@ -42,3 +44,7 @@ promventilyaciya-site/
   (generate_adapter, generate_plug), общие примитивы — в elements/geometry.py.
 * PostgreSQL (pg) в server.js пока не подключён: /api/lead и журнал генераций пишутся в лог.
 * bim-library.zip лежит в корне и раздаётся express.static; ссылка — в bim.html.
+* Калькулятор заказа (order.html/order.js) считает площадь по формулам vent-calc
+  прямо в server.js (каталог, ELEMENT_INPUTS, calculatePosition); превью деталей —
+  SVG-чертежи img/parts/<formula_type>.svg, иконки палитры — img/parts/icons.js.
+* models/*.glb остались от старого <model-viewer> и калькулятором не используются.
