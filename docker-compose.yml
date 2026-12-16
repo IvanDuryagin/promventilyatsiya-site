@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./static:/usr/share/nginx/html:ro
+    depends_on:
+      - app
+      - bim-generator
+    networks:
+      - promvent-net
+
+  app:
+    build: .
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - GIGACHAT_AUTH_KEY=${GIGACHAT_AUTH_KEY}
+      - BIM_GENERATOR_URL=http://bim-generator:5000
+      - DB_HOST=postgres
+      - DB_USER=promvent
+      - DB_PASSWORD=${DB_PASSWORD}
+      - DB_NAME=promvent_db
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - postgres
+      - redis
+      - bim-generator
+    networks:
+      - promvent-net
+
+  bim-generator:
+    build: ./bim-generator
+    expose:
+      - "5000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    networks:
+      - promvent-net
+
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: promvent
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: promvent_db
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    networks:
+      - promvent-net
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    networks:
+      - promvent-net
+
+volumes:
+  pg_data:
+  redis_data:
+
+networks:
+  promvent-net:
+    driver: bridge
