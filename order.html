@@ -6,7 +6,6 @@
   <title>ПромВентиляция | Формирование заказа</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 9V3'/%3E%3Cpath d='M12 15v6'/%3E%3Cpath d='M15 12h6'/%3E%3Cpath d='M9 12H3'/%3E%3Cpath d='M14.1 14.1l4.2 4.2'/%3E%3Cpath d='M9.9 9.9L5.7 5.7'/%3E%3Cpath d='M14.1 9.9l4.2-4.2'/%3E%3Cpath d='M9.9 14.1l-4.2 4.2'/%3E%3C/svg%3E">
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
 </head>
 <body>
 
@@ -134,11 +133,11 @@
     </div>
 </div>
 
-<!-- Модалка для 3D модели -->
+<!-- Модалка с чертежом детали -->
 <div id="info-modal-overlay" class="modal-overlay">
     <div class="modal-box" style="width: 500px;">
         <h3 id="info-modal-title">Информация о детали</h3>
-        <model-viewer id="info-modal-viewer" alt="3D модель" auto-rotate camera-controls shadow-intensity="1"></model-viewer>
+        <div class="part-preview part-preview--modal" id="info-modal-viewer"></div>
         <div class="path-breadcrumb" id="info-modal-text" style="margin-top: 15px; font-size: 0.95rem;"></div>
         <div class="modal-actions">
             <button class="btn btn-primary" onclick="closeInfoModal()">Закрыть</button>
@@ -181,6 +180,7 @@
 </button>
 
 <script src="script.js"></script> <!-- Для работы темы -->
+<script src="img/parts/icons.js"></script> <!-- Иконки палитры (SVG_ICONS из vent-calc) -->
 <script src="order.js"></script> <!-- Логика заказа -->
 </body>
 </html>

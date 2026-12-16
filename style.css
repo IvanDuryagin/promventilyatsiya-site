@@ -1148,6 +1148,14 @@ html.dark-mode .gallery {
   color: var(--text-main); 
   font-size: 0.9rem; 
 }
+/* «Наименование» и «Параметры» — длинный текст, читаем слева с переносом */
+.calc-table td:nth-child(1) { text-align: left; }
+.calc-table td:nth-child(2) {
+  text-align: left;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
 
 /* Стилизованное поле "Количество" */
 .table-input { 
@@ -1181,11 +1189,29 @@ html.dark-mode .gallery {
 }
 .variant-btn:hover { border-color: var(--accent); background: var(--accent-soft); padding-left: 16px; }
 
-/* 3D Viewer */
-model-viewer {
+/* Чертёж детали (панель свойств и модалка): статический SVG заказчика,
+   как в vent-calc. Размерные линии и подписи красятся currentColor, поэтому
+   чертёж читается и в тёмной, и в светлой теме. */
+.part-preview {
   width: 100%; height: 200px; background-color: var(--bg-base);
   border-radius: var(--radius-input); border: 1px solid var(--border); margin-bottom: 15px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 6px; overflow: hidden;
 }
+.part-preview--modal { height: 240px; }
+.drawing-stage { position: relative; width: 100%; height: 100%; color: var(--text-main); }
+.drawing-stage > svg { display: block; width: 100%; height: 100%; }
+.part-preview__empty {
+  margin: 0; padding: 10px; font-size: 0.8rem; line-height: 1.45;
+  color: var(--text-muted); text-align: center;
+}
+
+/* Контекстные поля свойств: D, L и доп. размеры одной сеткой в две колонки */
+.element-inline-dims { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; margin-bottom: 8px; }
+.element-inline-dim { display: flex; flex-direction: column; justify-content: flex-end; }
+.element-inline-dim label { font-size: 0.78rem; margin: 0 0 2px; display: block; text-align: left; }
+.element-inline-dim .input { margin-bottom: 6px; }
+.element-inputs-hint { font-size: 0.75rem; color: var(--text-muted); margin: -4px 0 10px; line-height: 1.4; }
 
 /* Кнопка удаления в таблице */
 .btn-del {
