@@ -18,6 +18,9 @@ from typing import Callable, Iterable
 import numpy as np
 import trimesh
 
+# Толщина стенки по умолчанию (мм). В палитре калькулятора толщина не задаётся,
+# поэтому геометрия BIM строится стенкой 0.7 мм (как было в генераторе).
+DEFAULT_WALL_MM = 0.7
 # Сегментов аппроксимации окружности (круглые сечения, врезки).
 CIRCLE_SEGMENTS = 32
 # Сегментов разбиения дуги отвода (на 90°).
@@ -50,6 +53,19 @@ def param_mm(params: dict, key: str, default: float) -> float:
     return value if value > 0.0 else float(default)
 
 
+def param_mm_optional(params: dict, key: str, default: float) -> float:
+    """Числовой параметр (мм/°), где 0 — допустимое значение.
+
+    В отличие от ``param_mm`` нулевое значение не подменяется значением по
+    умолчанию: припуск ``P`` и смещение ``l1`` в палитре могут быть нулевыми.
+    """
+    try:
+        value = float(params.get(key))
+    except (TypeError, ValueError):
+        return float(default)
+    return value if value >= 0.0 else float(default)
+
+
 def wall_thickness(diameter_mm: float, thickness_mm: float) -> float:
     """Толщина стенки (м) с ограничением, чтобы сечение не выродилось."""
     return min(mm_to_m(thickness_mm), mm_to_m(diameter_mm) * 0.45)
@@ -78,6 +94,55 @@ def rect_section(width: float, height: float) -> np.ndarray:
     )
 
 
+def resample_closed(section: np.ndarray, segments: int = CIRCLE_SEGMENTS) -> np.ndarray:
+    """Пересэмплирует замкнутый контур в ``segments`` точек равномерно по периметру.
+
+    Нужен для перехода «круг ↔ прямоугольник»: у круга и прямоугольника
+    разное число точек, а протяжка требует одинаковое.
+    """
+    points = np.asarray(section, dtype=float)
+    if len(points) == 0:
+        return points
+    closed = np.vstack([points, points[:1]])
+    edge_lengths = np.linalg.norm(np.diff(closed, axis=0), axis=1)
+    total = float(edge_lengths.sum())
+    if total <= 0.0:
+        return np.repeat(points[:1], segments, axis=0)
+    cumulative = np.concatenate([[0.0], np.cumsum(edge_lengths)])
+    targets = np.linspace(0.0, total, segments, endpoint=False)
+    result = np.empty((segments, 2), dtype=float)
+    for index, target in enumerate(targets):
+        edge = int(np.searchsorted(cumulative, target, side="right") - 1)
+        edge = min(max(edge, 0), len(edge_lengths) - 1)
+        length = edge_lengths[edge]
+        local = (target - cumulative[edge]) / length if length > 0.0 else 0.0
+        result[index] = closed[edge] + (closed[edge + 1] - closed[edge]) * local
+    return result
+
+
+def rect_section_resampled(
+    width: float, height: float, segments: int = CIRCLE_SEGMENTS
+) -> np.ndarray:
+    """Прямоугольное сечение, пересэмплированное в ``segments`` точек.
+
+    Обход начинается с середины правой стороны (ось e1, как у ``circle_section``)
+    и идёт против часовой стрелки — тогда при протяжке круг и прямоугольник
+    соединяются без «закрутки».
+    """
+    half_w, half_h = width / 2.0, height / 2.0
+    contour = np.array(
+        [
+            [half_w, 0.0],
+            [half_w, half_h],
+            [-half_w, half_h],
+            [-half_w, -half_h],
+            [half_w, -half_h],
+        ],
+        dtype=float,
+    )
+    return resample_closed(contour, segments)
+
+
 # ---------------------------------------------------------------------------
 # Траектории протяжки
 # ---------------------------------------------------------------------------
@@ -88,6 +153,31 @@ def straight_path(length: float) -> PathFn:
 
     def path(t: float) -> Frame:
         return np.array([t * length, 0.0, 0.0]), e1, e2
+
+    return path
+
+
+def line_path(start: np.ndarray, end: np.ndarray) -> PathFn:
+    """Прямая траектория между точками ``start`` и ``end`` (для утки со смещением).
+
+    Ось лежит в плоскости XZ, поэтому поперечный базис остаётся прежним:
+    e1 — по оси Y, e2 — перпендикуляр к оси в плоскости XZ.
+    """
+    start = np.asarray(start, dtype=float)
+    end = np.asarray(end, dtype=float)
+    direction = end - start
+    length = float(np.linalg.norm(direction))
+    if length <= 0.0:
+        direction = np.array([0.0, 0.0, 1.0])
+        length = 1.0
+    unit = direction / length
+    e1 = np.array([0.0, 1.0, 0.0])
+    e2 = np.cross(unit, e1)
+    norm = float(np.linalg.norm(e2))
+    e2 = e2 / norm if norm > 0.0 else np.array([0.0, 0.0, 1.0])
+
+    def path(t: float) -> Frame:
+        return start + unit * (t * length), e1, e2
 
     return path
 
@@ -113,6 +203,18 @@ def arc_path(radius: float, angle: float) -> PathFn:
 def section_ring(section: np.ndarray, origin: np.ndarray, e1: np.ndarray, e2: np.ndarray) -> np.ndarray:
     """Размещает плоское сечение (N, 2) в 3D по локальному базису (N, 3)."""
     return origin + section[:, 0:1] * e1 + section[:, 1:2] * e2
+
+
+def circle_ring(radius: float, z: float, segments: int = CIRCLE_SEGMENTS) -> np.ndarray:
+    """Кольцо окружности радиуса ``radius`` в плоскости XY на высоте ``z`` (N, 3)."""
+    angles = np.linspace(0.0, 2.0 * np.pi, segments, endpoint=False)
+    return np.column_stack(
+        [
+            np.cos(angles) * radius,
+            np.sin(angles) * radius,
+            np.full(segments, float(z)),
+        ]
+    )
 
 
 # ---------------------------------------------------------------------------

@@ -29,35 +29,35 @@ app = FastAPI(title="BIM Generator API")
 # Фирменный синий цвет превью «ПромВентиляция» (RGBA)
 PREVIEW_COLOR_RGBA = [37, 99, 235, 255]
 
-# Карта: тип детали -> (генератор, дополнительные аргументы генератора)
+# Карта: тип детали палитры -> (генератор, дополнительные аргументы генератора)
 ELEMENT_BUILDERS: dict[str, tuple[Callable[..., object], dict]] = {
-    "round-duct": (ducts.generate_round_duct, {}),
-    "rect-duct": (ducts.generate_rect_duct, {}),
-    "round-elbow": (fittings.generate_elbow, {"is_rect": False}),
-    "rect-elbow": (fittings.generate_elbow, {"is_rect": True}),
-    "round-tee": (fittings.generate_tee, {"is_rect": False}),
-    "rect-tee": (fittings.generate_tee, {"is_rect": True}),
-    "reducer": (fittings.generate_reducer, {}),
-    "adapter": (fittings.generate_adapter, {}),
-    "plug": (fittings.generate_plug, {}),
+    "cylinder": (ducts.generate_round_duct, {}),
+    "rect": (ducts.generate_rect_duct, {}),
+    "elbow_exact": (fittings.generate_elbow_exact, {}),
+    "elbow_rect": (fittings.generate_elbow_rect, {}),
+    "adapter_rect": (fittings.generate_adapter_rect, {}),
+    "adapter_round": (fittings.generate_adapter_round, {}),
+    "tee": (fittings.generate_tee, {}),
+    "tee_rect": (fittings.generate_tee_rect, {}),
+    "cross": (fittings.generate_cross, {}),
+    "cross_rect": (fittings.generate_cross_rect, {}),
+    "duck": (fittings.generate_duck, {}),
+    "cap": (fittings.generate_cap, {}),
+    "hood": (fittings.generate_hood, {}),
 }
-
-# Устаревшие имена типов, которые ещё может прислать фронтенд
-LEGACY_TYPE_ALIASES = {"elbow": "round-elbow", "tee": "round-tee"}
 
 
 def build_model(req: GenerateRequest):
     """Строит IFC-модель: проект + элемент + наборы свойств."""
     model, body, storey = ifc_core.create_project()
-    actual_type = LEGACY_TYPE_ALIASES.get(req.type, req.type)
 
-    builder = ELEMENT_BUILDERS.get(actual_type)
+    builder = ELEMENT_BUILDERS.get(req.type)
     if builder is None:
         raise HTTPException(status_code=400, detail="Этот тип пока не реализован")
     generate, extra_kwargs = builder
 
     element = generate(model, body, storey, req.params, **extra_kwargs)
-    ifc_core.add_psets(model, element, actual_type, req.params)
+    ifc_core.add_psets(model, element, req.type, req.params)
     return model, element
 
 

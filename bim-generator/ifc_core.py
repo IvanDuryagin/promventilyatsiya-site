@@ -93,8 +93,33 @@ def add_ports(model, element, positions, flow_direction: str = "SOURCE") -> None
         port.FlowDirection = flow_direction
 
 
+def _main_length(params: dict) -> float:
+    """Основная длина детали из ключей палитры (L / L1 / L2 / length)."""
+    for key in ("length", "L", "L1", "L2"):
+        if key in params:
+            return float(params[key])
+    return 0.0
+
+
+def _article_number(element_type: str, params: dict) -> str:
+    """Артикул вида ``PV-ELBOW_EXACT-D315-R_OC315`` по ключам палитры."""
+    parts = [f"PV-{element_type.upper()}"]
+    if "diameter" in params:
+        parts.append(f"D{float(params['diameter']):g}")
+    if "A" in params and "B" in params:
+        parts.append(f"{float(params['A']):g}x{float(params['B']):g}")
+    if "length" in params:
+        parts.append(f"L{float(params['length']):g}")
+    return "-".join(parts)
+
+
 def add_psets(model, element, element_type: str, params: dict) -> None:
-    """Добавляет ``Pset_DuctSegmentCommon`` и фирменный ``Pset_PromVent_Product``."""
+    """Добавляет ``Pset_DuctSegmentCommon``, ``Pset_PromVent_Product`` и ``Pset_PromVent_Params``.
+
+    ``element_type`` — идентификатор типа из палитры калькулятора
+    (``cylinder``, ``elbow_exact``, ``tee_rect`` и т.д.). В ``Pset_PromVent_Params``
+    попадают все переданные ключи палитры в мм/градусах.
+    """
     # Общие данные по ГОСТ/IFC
     pset_common = ifcopenshell.api.run(
         "pset.add_pset", model, product=element, name="Pset_DuctSegmentCommon"
@@ -104,8 +129,8 @@ def add_psets(model, element, element_type: str, params: dict) -> None:
         model,
         pset=pset_common,
         properties={
-            "NominalDiameter": params.get("diameter", 0),
-            "Length": params.get("length", 0),
+            "NominalDiameter": float(params.get("diameter", params.get("A", 0.0))),
+            "Length": _main_length(params),
         },
     )
 
@@ -113,18 +138,29 @@ def add_psets(model, element, element_type: str, params: dict) -> None:
     pset_pv = ifcopenshell.api.run(
         "pset.add_pset", model, product=element, name="Pset_PromVent_Product"
     )
-    size = params.get("diameter", params.get("width", 0))
-    article = f"PV-{element_type.upper()}-{size}x{params.get('length', 0)}"
     ifcopenshell.api.run(
         "pset.edit_pset",
         model,
         pset=pset_pv,
         properties={
             "Manufacturer": "ООО «ПромВентиляция»",
-            "ArticleNumber": article,
-            "Material": params.get("material", DEFAULT_MATERIAL),
-            "Thickness": params.get("thickness", DEFAULT_THICKNESS_MM),
+            "ArticleNumber": _article_number(element_type, params),
+            "ElementType": element_type,
+            "Material": DEFAULT_MATERIAL,
+            "Thickness": DEFAULT_THICKNESS_MM,
             "Website": "promvent.ru",
             "GOST": "ГОСТ 14918-2020",
         },
     )
+
+    # Все параметры палитры (мм / градусы) — для проверки и обмена с калькулятором
+    if params:
+        pset_params = ifcopenshell.api.run(
+            "pset.add_pset", model, product=element, name="Pset_PromVent_Params"
+        )
+        ifcopenshell.api.run(
+            "pset.edit_pset",
+            model,
+            pset=pset_params,
+            properties={key: float(value) for key, value in params.items()},
+        )

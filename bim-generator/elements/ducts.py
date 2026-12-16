@@ -1,5 +1,9 @@
 """Генераторы прямых участков воздуховодов (круглых и прямоугольных).
 
+Типы палитры калькулятора:
+* ``cylinder`` — воздуховод круглый: ``diameter`` (D), ``length`` (L);
+* ``rect`` — воздуховод прямоугольный: ``length`` (L), ``A``, ``B``.
+
 Геометрия: замкнутая оболочка постоянной толщины, протянутая вдоль оси X
 от 0 до ``length``. Сечение — кольцо (круг/прямоугольник с вычетом
 внутреннего контура), поэтому модель получается watertight и корректно
@@ -13,6 +17,7 @@ import trimesh
 from ifc_core import assign_mesh_representation
 
 from .geometry import (
+    DEFAULT_WALL_MM,
     circle_section,
     mm_to_m,
     param_mm,
@@ -22,12 +27,11 @@ from .geometry import (
     wall_thickness,
 )
 
-# Значения по умолчанию (мм) — совпадают с формой на странице bim.html.
+# Значения по умолчанию (мм) — совпадают с дефолтами панели на bim.html.
 DEFAULT_DIAMETER_MM = 315.0
-DEFAULT_WIDTH_MM = 400.0
-DEFAULT_HEIGHT_MM = 200.0
+DEFAULT_SIDE_A_MM = 400.0
+DEFAULT_SIDE_B_MM = 200.0
 DEFAULT_LENGTH_MM = 1500.0
-DEFAULT_THICKNESS_MM = 0.7
 
 
 def _new_duct(model, body, storey, name: str, mesh: trimesh.Trimesh):
@@ -45,10 +49,10 @@ def _new_duct(model, body, storey, name: str, mesh: trimesh.Trimesh):
 
 
 def generate_round_duct(model, body, storey, params):
-    """Круглый воздуховод: кольцевая стенка вдоль оси X."""
+    """``cylinder`` — круглый воздуховод: кольцевая стенка вдоль оси X."""
     diameter = param_mm(params, "diameter", DEFAULT_DIAMETER_MM)
     length = param_mm(params, "length", DEFAULT_LENGTH_MM)
-    wall = wall_thickness(diameter, param_mm(params, "thickness", DEFAULT_THICKNESS_MM))
+    wall = wall_thickness(diameter, DEFAULT_WALL_MM)
     radius = mm_to_m(diameter) / 2.0
 
     mesh = sweep_shell(
@@ -61,16 +65,16 @@ def generate_round_duct(model, body, storey, params):
 
 
 def generate_rect_duct(model, body, storey, params):
-    """Прямоугольный воздуховод: коробчатая стенка вдоль оси X.
+    """``rect`` — прямоугольный воздуховод: коробчатая стенка вдоль оси X.
 
-    Ширина сечения — по оси Y, высота — по оси Z, длина — по оси X.
+    Сторона ``A`` — по оси Y, сторона ``B`` — по оси Z, длина — по оси X.
     """
-    width = param_mm(params, "width", DEFAULT_WIDTH_MM)
-    height = param_mm(params, "height", DEFAULT_HEIGHT_MM)
+    side_a = param_mm(params, "A", DEFAULT_SIDE_A_MM)
+    side_b = param_mm(params, "B", DEFAULT_SIDE_B_MM)
     length = param_mm(params, "length", DEFAULT_LENGTH_MM)
-    wall = wall_thickness(min(width, height), param_mm(params, "thickness", DEFAULT_THICKNESS_MM))
+    wall = wall_thickness(min(side_a, side_b), DEFAULT_WALL_MM)
 
-    w, h = mm_to_m(width), mm_to_m(height)
+    w, h = mm_to_m(side_a), mm_to_m(side_b)
     mesh = sweep_shell(
         rect_section(w, h),
         rect_section(w - 2.0 * wall, h - 2.0 * wall),
