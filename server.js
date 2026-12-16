@@ -628,7 +628,7 @@ app.post('/api/export-order', async (req, res) => {
 
         worksheet.mergeCells('A1:D1');
         const titleCell = worksheet.getCell('A1');
-        titleCell.value = 'ООО «ПромВентиляция» — Проектирование, производство и монтаж';
+        titleCell.value = 'ООО «Промвентиляция» — Проектирование, производство и монтаж';
         titleCell.font = { size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
         titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2563EB' } };
         titleCell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
@@ -887,7 +887,7 @@ app.post('/api/bim/parse-prompt', bimLimiter, async (req, res) => {
         return `- ${type} — ${cfg.name}: params { ${cfg.keys.join(', ')} }; обязательные: ${cfg.required.join(', ')}`;
     }).join('\n');
 
-    const systemPrompt = `Ты — старший инженер-конструктор и BIM-гуру компании ПромВентиляция. У тебя 20 лет опыта, ты любишь свою работу, вентиляцию и немного циничный, но очень дружелюбный инженерный юмор.
+    const systemPrompt = `Ты — старший инженер-конструктор и BIM-гуру компании Промвентиляция. У тебя 20 лет опыта, ты любишь свою работу, вентиляцию и немного циничный, но очень дружелюбный инженерный юмор.
 
     ТВОЯ ЗАДАЧА: 
     1. Извлечь параметры детали из текста пользователя.

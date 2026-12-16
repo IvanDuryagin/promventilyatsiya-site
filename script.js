@@ -1,5 +1,5 @@
 /*
- * script.js — общие скрипты сайта «ПромВентиляция».
+ * script.js — общие скрипты сайта «Промвентиляция».
  * Используется на всех страницах (index.html, order.html, bim.html, consent.html).
  *
  * Содержание:
@@ -324,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let chatHistory = [
     {
       role: 'system',
-      content: `Ты — ИИ-консультант компании «ПромВентиляция» из Новодвинска.
+      content: `Ты — ИИ-консультант компании «Промвентиляция» из Новодвинска.
 
       1. ПРОФЕССИОНАЛЬНЫЕ ВОПРОСЫ (вентиляция, монтаж, воздуховоды, отопление, кондиционирование):
       Отвечай строго, экспертно, технически грамотно и по делу. Без шуток. Не навязывай продажи.
@@ -381,7 +381,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (userMessageCount % 4 === 0) {
       messagesToSend[0] = {
         role: 'system',
-        content: chatHistory[0].content + '\n\nДОПОЛНИТЕЛЬНОЕ СИСТЕМНОЕ УКАЗАНИЕ: Сейчас стоп-слово. В ТЕКУЩЕМ ответе ты ОБЯЗАТЕЛЬНО должен мягко, но настойчиво предложить услуги компании «ПромВентиляция» и оставить контакты, независимо от того, о чем был задан вопрос.'
+        content: chatHistory[0].content + '\n\nДОПОЛНИТЕЛЬНОЕ СИСТЕМНОЕ УКАЗАНИЕ: Сейчас стоп-слово. В ТЕКУЩЕМ ответе ты ОБЯЗАТЕЛЬНО должен мягко, но настойчиво предложить услуги компании «Промвентиляция» и оставить контакты, независимо от того, о чем был задан вопрос.'
       };
     }
 
@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"></circle><path d="M12 9V3"></path><path d="M12 15v6"></path><path d="M15 12h6"></path><path d="M9 12H3"></path><path d="M14.1 14.1l4.2 4.2"></path><path d="M9.9 9.9L5.7 5.7"></path><path d="M14.1 9.9l4.2-4.2"></path><path d="M9.9 14.1l-4.2 4.2"></path>
                 </svg>
-                ПромВентиляция
+                Промвентиляция
             </div>
         `;
         document.body.appendChild(trans);

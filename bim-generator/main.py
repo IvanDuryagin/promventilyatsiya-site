@@ -26,7 +26,7 @@ from schemas import GenerateRequest
 
 app = FastAPI(title="BIM Generator API")
 
-# Фирменный синий цвет превью «ПромВентиляция» (RGBA)
+# Фирменный синий цвет превью «Промвентиляция» (RGBA)
 PREVIEW_COLOR_RGBA = [37, 99, 235, 255]
 
 # Карта: тип детали палитры -> (генератор, дополнительные аргументы генератора)

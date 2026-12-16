@@ -143,7 +143,7 @@ def add_psets(model, element, element_type: str, params: dict) -> None:
         model,
         pset=pset_pv,
         properties={
-            "Manufacturer": "ООО «ПромВентиляция»",
+            "Manufacturer": "ООО «Промвентиляция»",
             "ArticleNumber": _article_number(element_type, params),
             "ElementType": element_type,
             "Material": DEFAULT_MATERIAL,
