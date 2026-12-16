@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ПромВентиляция | BIM-библиотека</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 9V3'/%3E%3Cpath d='M12 15v6'/%3E%3Cpath d='M15 12h6'/%3E%3Cpath d='M9 12H3'/%3E%3Cpath d='M14.1 14.1l4.2 4.2'/%3E%3Cpath d='M9.9 9.9L5.7 5.7'/%3E%3Cpath d='M14.1 9.9l4.2-4.2'/%3E%3Cpath d='M9.9 14.1l-4.2 4.2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+<style>
+    /* Стили для BIM-страницы в едином стиле сайта */
+    .bim-page-main {
+      min-height: calc(100vh - 300px);
+      display: flex;
+      flex-direction: column;
+    }
+    .bim-layout { 
+      display: grid; 
+      grid-template-columns: 2fr 1fr; /* 2 колонки: Чат (2/3) и Превью (1/3) */
+      gap: 20px; 
+      margin-top: 20px;
+      align-items: stretch; 
+    }
+    
+    /* Левая колонка с чатом */
+    .bim-chat-panel { 
+      background: var(--bg-panel-solid); 
+      border-radius: var(--radius-card); 
+      border: 1px solid var(--border); 
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bim-chat-header {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 16px;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.1rem;
+    }
+
+    .btn-toggle-params {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #fff;
+      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-toggle-params:hover {
+      background: rgba(255, 255, 255, 0.4);
+      transform: rotate(90deg);
+    }
+    .btn-toggle-params svg { width: 20px; height: 20px; }
+
+    .bim-chat-messages {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-panel);
+      min-height: 400px;
+      max-height: 600px;
+    }
+
+    .bim-chat-input-area {
+      display: flex;
+      padding: 10px;
+      background: var(--bg-panel-solid);
+      border-top: 1px solid var(--border);
+      gap: 8px;
+      align-items: flex-start; /* Выравнивание кнопки по верхнему краю */
+    }
+    
+    .bim-chat-input-area textarea {
+      flex: 1;
+    }
+
+    .bim-chat-input-area button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+    .bim-chat-input-area button:hover { transform: scale(1.05); }
+    .bim-chat-input-area button svg { width: 18px; height: 18px; }
+
+    /* Скрытая панель параметров */
+    .bim-params-panel {
+      display: none; /* Скрыто по умолчанию */
+      padding: 20px;
+      background: var(--bg-panel-solid);
+      border-top: 1px solid var(--border);
+      animation: slideDown 0.3s ease;
+    }
+    .bim-params-panel.active {
+      display: block;
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bim-inputs-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 15px; 
+      margin-bottom: 15px; 
+    }
+    .bim-form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px; 
+    }
+    .bim-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Правая колонка с превью */
+    .bim-preview-panel {
+      background: var(--bg-panel-solid); 
+      padding: 20px; 
+      border-radius: var(--radius-card); 
+      border: 1px solid var(--border); 
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+    }
+    .bim-preview-panel h3 {
+      font-size: 1.2rem;
+      margin-bottom: 15px;
+      font-weight: 900;
+    }
+    .bim-preview-panel model-viewer {
+      width: 100%; 
+      height: 100%;
+      min-height: 250px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border);
+      background-color: var(--bg-base);
+      flex-grow: 1;
+    }
+
+    /* Прогресс-бар */
+    .progress-container {
+      height: 24px;
+      margin-top: 10px;
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .progress-container.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    progress {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      border: none;
+      background: var(--border);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    progress::-webkit-progress-bar { background: var(--bg-base); border-radius: 4px; }
+    progress::-webkit-progress-value { background: var(--accent); border-radius: 4px; transition: width 0.3s ease; }
+
+    /* Блок скачивания BIM-библиотеки */
+    .bim-library {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 20px;
+      padding: 18px 22px;
+      background: var(--bg-panel-solid);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+    }
+    .bim-library__text { flex: 1 1 320px; min-width: 0; }
+    .bim-library__title { font-size: 1.15rem; font-weight: 900; margin: 0 0 6px; }
+    .bim-library__desc { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+    .bim-library__btn { white-space: nowrap; }
+
+    @media (max-width: 992px) { 
+      .bim-layout { grid-template-columns: 1fr; } 
+      .bim-inputs-wrapper { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+
+<header class="sticky-header">
+  <div class="container header-container">
+    <a href="index.html" class="header-logo">
+      <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle><path d="M12 9V3"></path><path d="M12 15v6"></path><path d="M15 12h6"></path><path d="M9 12H3"></path><path d="M14.1 14.1l4.2 4.2"></path><path d="M9.9 9.9L5.7 5.7"></path><path d="M14.1 9.9l4.2-4.2"></path><path d="M9.9 14.1l-4.2 4.2"></path>
+      </svg>
+      ПромВентиляция
+    </a>
+    <nav class="header-nav">
+      <a href="index.html#about">О компании</a>
+      <a href="index.html#gallery">Галерея</a>
+      <a href="index.html#services">Услуги</a>
+      <a href="index.html#advantages">Преимущества</a>
+      <a href="index.html#contacts">Контакты</a>
+      <a href="bim.html">BIM-библиотека</a>
+      <a href="order.html" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Сформировать КП
+      </a>
+    </nav>
+    <button id="theme-toggle" class="btn btn-outline" aria-label="Переключить тему">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="section bim-page-main">
+  <div class="container">
+    <h1 class="section-title"><span>BIM-библиотека ПромВентиляция</span></h1>
+    
+    <div class="bim-layout">
+      <!-- 1. Объединенный Чат и Параметры -->
+      <div class="bim-chat-panel">
+        <div class="bim-chat-header">
+          <span>ИИ-Генератор BIM ПромВентиляция</span>
+          <button id="btn-toggle-params" class="btn-toggle-params" aria-label="Настройки параметров">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+        
+        <div id="bim-chat-messages" class="bim-chat-messages">
+          <div class="ai-msg bot">Здравствуйте! Опишите элемент обычным текстом (например: "отвод 90° Д315" или "прямоугольный воздуховод 400x200x1500"), и я автоматически заполню параметры.</div>
+        </div>
+
+        <div class="bim-chat-input-area">
+          <textarea id="bim-prompt" class="input chat-textarea" placeholder="Напишите сообщение..." rows="1"></textarea>
+          <button id="btn-parse" aria-label="Отправить">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Скрытая панель параметров -->
+        <div id="bim-params-panel" class="bim-params-panel">
+          <div class="bim-inputs-wrapper" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+              <div class="bim-form-group">
+                  <label class="bim-label">Тип</label>
+                  <select id="param-type" class="bim-select">
+                    <option value="round-duct">Воздуховод круглый</option>
+                    <option value="rect-duct">Воздуховод прямоугольный</option>
+                    <option value="round-elbow">Отвод круглый</option>
+                    <option value="rect-elbow">Отвод прямоугольный</option>
+                    <option value="round-tee">Тройник круглый</option>
+                    <option value="rect-tee">Тройник прямоугольный</option>
+                    <option value="reducer">Переход</option>
+                    <option value="adapter">Адаптер</option>
+                    <option value="plug">Заглушка</option>
+                  </select>
+              </div>
+              
+              <div class="bim-form-group">
+                  <label class="bim-label">Диаметр / Ширина (мм)</label>
+                  <input type="number" id="param-d" class="bim-input" value="315">
+              </div>
+
+              <div class="bim-form-group" id="param-height-group" style="display: none;">
+                  <label class="bim-label">Высота сечения (мм)</label>
+                  <input type="number" id="param-h" class="bim-input" value="200">
+              </div>
+              
+              <div class="bim-form-group">
+                  <label class="bim-label">Длина / Радиус (мм)</label>
+                  <input type="number" id="param-l" class="bim-input" value="1500">
+              </div>
+
+              <div class="bim-form-group">
+                  <label class="bim-label">Толщина металла (мм)</label>
+                  <input type="number" id="param-thickness" class="bim-input" value="0.7" step="0.1" min="0.4" max="2.0">
+              </div>
+          </div>
+          
+          <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+              <button id="btn-generate" class="btn btn-primary">Сгенерировать IFC</button>
+          </div>
+          
+          <div id="gen-progress" class="progress-container" style="height: 24px; margin-top: 10px;">
+            <progress id="progress-bar" value="0" max="100" style="width: 100%;"></progress>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Превью -->
+      <div class="bim-preview-panel">
+        <h3>3D-Превью</h3>
+        <model-viewer id="preview" alt="3D model" auto-rotate camera-controls shadow-intensity="1" environment-image="neutral"></model-viewer>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:15px; text-align:center;">*Превью генерируется на основе последней созданной модели (GLB)</p>
+      </div>
+    </div>
+
+    <!-- Блок скачивания BIM-библиотеки -->
+    <section class="bim-library" aria-labelledby="bim-library-title">
+      <div class="bim-library__text">
+        <h2 class="bim-library__title" id="bim-library-title">BIM библиотека</h2>
+        <p class="bim-library__desc">26 BIM-объектов для ArchiCAD (.gsm): трубы, отводы, тройники и крестовины
+          из ПВХ/НПВХ, ПНД, ППРС и стали, переходы, муфты, узлы водомерного учёта. Архив ZIP.</p>
+      </div>
+      <a href="bim-library.zip" download class="btn btn-primary bim-library__btn"
+         aria-label="Скачать BIM библиотеку ПромВентиляция (архив ZIP)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Скачать BIM библиотеку
+      </a>
+    </section>
+  </div>
+</main>
+
+<footer class="page-footer">
+  <div class="container footer__inner">
+    <div class="footer-brand">
+      <span class="footer-logo">
+        <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 9V3"></path><path d="M12 15v6"></path><path d="M15 12h6"></path><path d="M9 12H3"></path><path d="M14.1 14.1l4.2 4.2"></path><path d="M9.9 9.9L5.7 5.7"></path><path d="M14.1 9.9l4.2-4.2"></path><path d="M9.9 14.1l-4.2 4.2"></path></svg>
+        ПромВентиляция
+      </span>
+      <p>Проектирование, производство и монтаж инженерных систем.<br>Работаем с 1995 года.</p>
+    </div>
+    <nav class="footer-nav">
+      <a href="index.html#about">О компании</a>
+      <a href="index.html#gallery">Галерея</a>
+      <a href="index.html#services">Услуги</a>
+      <a href="index.html#advantages">Преимущества</a>
+      <a href="index.html#contacts">Контакты</a>
+      <a href="order.html">Сформировать КП</a>
+      <a href="bim.html">BIM-библиотека</a>
+    </nav>
+    <div class="footer-copy">
+      <small>&copy; 1995–2026 ООО «ПромВентиляция». Все права защищены. Разработал duryagin1995@yandex.ru</small>
+    </div>
+  </div>
+</footer>
+
+<a href="#" class="scroll-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="19" x2="12" y2="5"></line>
+    <polyline points="5 12 12 5 19 12"></polyline>
+  </svg>
+</a>
+
+<!-- HTML-разметка виджета ИИ -->
+<div id="ai-chat-widget">
+  <div id="ai-chat-header">
+    <span>ИИ-Ассистент ПромВентиляция</span>
+    <button id="ai-chat-close" aria-label="Закрыть чат">&times;</button>
+  </div>
+  <div id="ai-chat-messages">
+    <div class="ai-msg bot">Здравствуйте! Я — ИИ-консультант компании «ПромВентиляция». Могу подсказать по услугам, срокам или помочь с расчётом. Чем я могу вам помочь?</div>
+  </div>
+  <div id="ai-chat-input-area">
+    <textarea id="ai-chat-input" class="input chat-textarea" placeholder="Напишите сообщение..." rows="1"></textarea>
+    <button id="ai-chat-send" aria-label="Отправить">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<button id="ai-chat-toggle" aria-label="Открыть чат">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  </svg>
+</button>
+
+<script src="script.js"></script>
+<script src="bim.js"></script>
+</body>
+</html>

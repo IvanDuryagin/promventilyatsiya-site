@@ -1,0 +1,11 @@
+fastapi==0.104.1
+uvicorn==0.24.0
+ifcopenshell==0.8.4
+numpy>=2.0
+pydantic==2.8.0
+python-multipart==0.0.6
+trimesh>=4.0.0
+scipy>=1.11.0
+shapely>=2.0.0
+mapbox-earcut>=1.0.1
+manifold3d>=2.3.0
