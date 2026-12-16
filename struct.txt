@@ -18,7 +18,8 @@ promventilyaciya-site/
 │   ├── тройник круглый.glb
 │   └── тройник прямоугольный.glb
 ├── img/                           # Изображения сайта
-│   └── parts/                     # Чертежи деталей (*.svg) и иконки палитры (icons.js)
+│   ├── gallery*.webp              # Фотографии галереи на главной
+│   └── parts/                     # 13 чертежей деталей (*.svg) и иконки палитры (icons.js)
 ├── fonts/                         # Шрифты сайта
 ├── bim-generator/                 # Python-микросервис (FastAPI + IFC4)
 │   ├── elements/                  # Модули генерации геометрии
@@ -35,8 +36,12 @@ promventilyaciya-site/
 ├── nginx.conf                     # Конфиг реверс-прокси
 ├── schema.sql                     # SQL-таблица bim_generations (задел под PostgreSQL)
 ├── package.json                   # Node.js-зависимости (start: node server.js)
-├── .env.example                   # Шаблон переменных окружения (BIM_GENERATOR_URL и др.)
+├── package-lock.json              # Зафиксированные версии зависимостей
+├── Dockerfile                     # Образ Node.js-приложения (статика + API)
+├── .dockerignore                  # Что не попадает в образ app (.env, token.txt, venv, node_modules)
+├── .env.example                   # Шаблон переменных окружения (GIGACHAT_AUTH_KEY, BIM_GENERATOR_URL)
 ├── .gitignore                     # node_modules, .env, token.txt, venv, __pycache__
+├── struct.txt                     # Это дерево файлов и роли модулей
 └── README.md                      # Документация: запуск, API, типы деталей
 
 Примечания:
@@ -50,7 +55,12 @@ promventilyaciya-site/
   продублирована в server.js (BIM_TYPE_PARAMS), bim.js (BIM_TYPE_CONFIG) и
   bim-generator/schemas.py (PARAM_RANGES / TYPE_KEYS / REQUIRED_KEYS).
 * PostgreSQL (pg) в server.js пока не подключён: /api/lead и журнал генераций пишутся в лог.
+* Docker: nginx слушает только порт 80 (сайт на http://localhost/), 443 проброшен в compose без TLS.
 * bim-library.zip лежит в корне и раздаётся express.static; ссылка — в bim.html.
+  Это готовый бинарный архив .gsm, при ребрендинге он не пересобирался.
+* Калькулятор (/order.html, /api/calculate, /api/export-order) и генерация IFC/GLB
+  (/api/bim/generate, /api/bim/preview) работают без GIGACHAT_AUTH_KEY;
+  ключ нужен только для /api/chat и /api/bim/parse-prompt.
 * Калькулятор заказа (order.html/order.js) считает площадь по формулам vent-calc
   прямо в server.js (каталог, ELEMENT_INPUTS, calculatePosition); превью деталей —
   SVG-чертежи img/parts/<formula_type>.svg, иконки палитры — img/parts/icons.js.
