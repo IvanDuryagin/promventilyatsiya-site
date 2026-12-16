@@ -1,0 +1,44 @@
+promventilyaciya-site/
+├── index.html                     # Главная страница
+├── order.html                     # Калькулятор и спецификация заказа
+├── bim.html                       # Страница BIM-моделлера (+ блок BIM-библиотеки)
+├── consent.html                   # Согласие на обработку персональных данных
+├── privacy.html                   # Политика конфиденциальности
+├── script.js                      # Общие скрипты (тема, уведомления, чат, лайтбокс)
+├── order.js                       # Логика калькулятора заказа
+├── bim.js                         # Логика фронтенда BIM (промпт → IFC/GLB)
+├── style.css                      # Общие стили сайта (в т.ч. блоки .bim-*)
+├── server.js                      # Node.js/Express бэкенд
+├── bim-library.zip                # BIM-библиотека: 26 объектов .gsm для ArchiCAD
+├── models/                        # GLB-превью элементов для <model-viewer>
+│   ├── воздуховод круглый.glb
+│   ├── воздуховод прямоугольный.glb
+│   ├── отвод круглый.glb
+│   ├── отвод прямоугольный.glb
+│   ├── тройник круглый.glb
+│   └── тройник прямоугольный.glb
+├── img/, fonts/                   # Изображения и шрифты сайта
+├── bim-generator/                 # Python-микросервис (FastAPI + IFC4)
+│   ├── elements/                  # Модули генерации геометрии
+│   │   ├── __init__.py
+│   │   ├── geometry.py            # Каркас сетки: сечения, протяжка, булевы операции
+│   │   ├── ducts.py               # Воздуховоды (круглые/прямоугольные)
+│   │   └── fittings.py            # Отводы, тройники, переходы, адаптеры, заглушки
+│   ├── main.py                    # FastAPI: /generate, /generate-glb, /health
+│   ├── ifc_core.py                # Ядро IFC4 (проект/этаж, IfcFacetedBrep, Pset)
+│   ├── schemas.py                 # Pydantic-валидация диапазонов параметров
+│   ├── requirements.txt
+│   └── Dockerfile
+├── docker-compose.yml             # Оркестрация: nginx, app, bim-generator, postgres, redis
+├── nginx.conf                     # Конфиг реверс-прокси
+├── schema.sql                     # SQL-таблица bim_generations (задел под PostgreSQL)
+├── package.json                   # Node.js-зависимости (start: node server.js)
+├── .env.example                   # Шаблон переменных окружения (BIM_GENERATOR_URL и др.)
+├── .gitignore                     # node_modules, .env, token.txt, venv, __pycache__
+└── README.md                      # Документация: запуск, API, типы деталей
+
+Примечания:
+* Модуля elements/adapters.py нет — адаптеры и заглушки реализованы в elements/fittings.py
+  (generate_adapter, generate_plug), общие примитивы — в elements/geometry.py.
+* PostgreSQL (pg) в server.js пока не подключён: /api/lead и журнал генераций пишутся в лог.
+* bim-library.zip лежит в корне и раздаётся express.static; ссылка — в bim.html.
