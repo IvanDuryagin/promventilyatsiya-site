@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ПромВентиляция | Формирование заказа</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 9V3'/%3E%3Cpath d='M12 15v6'/%3E%3Cpath d='M15 12h6'/%3E%3Cpath d='M9 12H3'/%3E%3Cpath d='M14.1 14.1l4.2 4.2'/%3E%3Cpath d='M9.9 9.9L5.7 5.7'/%3E%3Cpath d='M14.1 9.9l4.2-4.2'/%3E%3Cpath d='M9.9 14.1l-4.2 4.2'/%3E%3C/svg%3E">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+<header class="sticky-header">
+  <div class="container header-container">
+    <a href="index.html" class="header-logo">
+      <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle><path d="M12 9V3"></path><path d="M12 15v6"></path><path d="M15 12h6"></path><path d="M9 12H3"></path><path d="M14.1 14.1l4.2 4.2"></path><path d="M9.9 9.9L5.7 5.7"></path><path d="M14.1 9.9l4.2-4.2"></path><path d="M9.9 14.1l-4.2 4.2"></path>
+      </svg>
+      ПромВентиляция
+    </a>
+    <nav class="header-nav">
+      <a href="index.html#about">О компании</a>
+      <a href="index.html#gallery">Галерея</a>
+      <a href="index.html#services">Услуги</a>
+      <a href="index.html#advantages">Преимущества</a>
+      <a href="index.html#contacts">Контакты</a>
+      <a href="bim.html">BIM-библиотека</a>
+      <a href="order.html" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        Сформировать КП
+      </a>
+    </nav>
+    <button id="theme-toggle" class="btn btn-outline" aria-label="Переключить тему">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="section" style="padding-top: 20px; padding-bottom: 40px;">
+  <div class="container" style="max-width: 1500px;">
+    <h2 class="section-title" style="margin-bottom: 1.5rem;"><span>Формирование заказа</span></h2>
+    
+    <div class="calc-layout">
+        <!-- ЛЕВАЯ ПАНЕЛЬ: Палитра -->
+        <aside class="calc-panel calc-panel-left">
+            <div class="calc-header">Палитра деталей</div>
+            <div id="palette-container" style="padding-bottom: 20px;">
+                <p style="padding: 15px; color: var(--text-muted); font-size: 0.9rem;">Загрузка каталога...</p>
+            </div>
+        </aside>
+
+        <!-- ЦЕНТРАЛЬНАЯ ПАНЕЛЬ -->
+        <section class="calc-workspace">
+            <div class="calc-table-container">
+                <table class="calc-table">
+                    <thead>
+                        <tr>
+                            <th>Наименование</th>
+                            <th>Параметры</th>
+                            <th>Кол-во</th>
+                            <th>Площадь (м²)</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="spec-body"></tbody>
+                </table>
+                <div style="margin-top: 20px; text-align: right;">
+                    <button class="btn btn-primary" onclick="downloadExcel()" style="padding: 12px 30px; font-size: 1rem;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 20px; height: 20px; margin-right: 8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Сформировать КП
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПРАВАЯ ПАНЕЛЬ -->
+        <aside class="calc-panel calc-panel-right">
+            <div class="calc-header">Свойства элемента</div>
+            <div class="properties-panel" id="properties-panel" style="padding: 15px;">
+                <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">Выберите деталь из палитры слева.</p>
+            </div>
+        </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="page-footer">
+  <div class="container footer__inner">
+    <div class="footer-brand">
+      <span class="footer-logo">
+        <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M12 9V3"></path><path d="M12 15v6"></path><path d="M15 12h6"></path><path d="M9 12H3"></path><path d="M14.1 14.1l4.2 4.2"></path><path d="M9.9 9.9L5.7 5.7"></path><path d="M14.1 9.9l4.2-4.2"></path><path d="M9.9 14.1l-4.2 4.2"></path></svg>
+        ПромВентиляция
+      </span>
+      <p>Проектирование, производство и монтаж инженерных систем.<br>Работаем с 1995 года.</p>
+    </div>
+    <nav class="footer-nav">
+      <a href="index.html#about">О компании</a>
+      <a href="index.html#gallery">Галерея</a>
+      <a href="index.html#services">Услуги</a>
+      <a href="index.html#advantages">Преимущества</a>
+      <a href="index.html#contacts">Контакты</a>
+      <a href="order.html">Сформировать КП</a>
+      <a href="bim.html">BIM-библиотека</a>
+    </nav>
+    <div class="footer-copy">
+      <small>&copy; 1995–2026 ООО «ПромВентиляция». Все права защищены. Разработал duryagin1995@yandex.ru</small>
+    </div>
+  </div>
+</footer>
+
+<!-- Модалка для ввода названия проекта -->
+<div id="prompt-modal-overlay" class="modal-overlay">
+    <div class="modal-box" style="width: 400px;">
+        <h3>Название проекта</h3>
+        <p style="color: var(--text-muted); margin-bottom: 15px; font-size: 0.9rem;">Введите название для вашего файла Excel.</p>
+        <input type="text" id="prompt-input" class="input" style="margin-bottom: 20px;">
+        <div class="modal-actions">
+            <button class="btn btn-outline" onclick="closePromptModal()">Отмена</button>
+            <button class="btn btn-primary" onclick="confirmPromptModal()">Скачать</button>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка для 3D модели -->
+<div id="info-modal-overlay" class="modal-overlay">
+    <div class="modal-box" style="width: 500px;">
+        <h3 id="info-modal-title">Информация о детали</h3>
+        <model-viewer id="info-modal-viewer" alt="3D модель" auto-rotate camera-controls shadow-intensity="1"></model-viewer>
+        <div class="path-breadcrumb" id="info-modal-text" style="margin-top: 15px; font-size: 0.95rem;"></div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="closeInfoModal()">Закрыть</button>
+        </div>
+    </div>
+</div>
+
+<!-- Кнопка "Наверх" -->
+<a href="#" class="scroll-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="19" x2="12" y2="5"></line>
+    <polyline points="5 12 12 5 19 12"></polyline>
+  </svg>
+</a>
+
+<!-- HTML-разметка виджета ИИ -->
+<div id="ai-chat-widget">
+  <div id="ai-chat-header">
+    <span>ИИ-Ассистент ПромВентиляция</span>
+    <button id="ai-chat-close" aria-label="Закрыть чат">&times;</button>
+  </div>
+  <div id="ai-chat-messages">
+    <div class="ai-msg bot">Здравствуйте! Я — ИИ-консультант компании «ПромВентиляция». Могу подсказать по услугам, срокам или помочь с расчётом. Чем я могу вам помочь?</div>
+  </div>
+  <div id="ai-chat-input-area">
+    <textarea id="ai-chat-input" class="input chat-textarea" placeholder="Напишите сообщение..." rows="1"></textarea>
+    <button id="ai-chat-send" aria-label="Отправить">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<button id="ai-chat-toggle" aria-label="Открыть чат">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  </svg>
+</button>
+
+<script src="script.js"></script> <!-- Для работы темы -->
+<script src="order.js"></script> <!-- Логика заказа -->
+</body>
+</html>

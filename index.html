@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ПромВентиляция | Проектирование и монтаж вентиляции</title>
+  <meta name="description" content="ООО «ПромВентиляция» — полный комплекс услуг по проектированию, изготовлению и монтажу промышленной и бытовой вентиляции, теплового оборудования и систем автоматики. г. Новодвинск, ул. Декабристов, 20.">
+  
+  <!-- Локальные шрифты подключаются в style.css -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2360a5fa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M12 9V3'/%3E%3Cpath d='M12 15v6'/%3E%3Cpath d='M15 12h6'/%3E%3Cpath d='M9 12H3'/%3E%3Cpath d='M14.1 14.1l4.2 4.2'/%3E%3Cpath d='M9.9 9.9L5.7 5.7'/%3E%3Cpath d='M14.1 9.9l4.2-4.2'/%3E%3Cpath d='M9.9 14.1l-4.2 4.2'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<header class="sticky-header">
+  <div class="container header-container">
+    <a href="#" class="header-logo">
+      <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M12 9V3"></path>
+        <path d="M12 15v6"></path>
+        <path d="M15 12h6"></path>
+        <path d="M9 12H3"></path>
+        <path d="M14.1 14.1l4.2 4.2"></path>
+        <path d="M9.9 9.9L5.7 5.7"></path>
+        <path d="M14.1 9.9l4.2-4.2"></path>
+        <path d="M9.9 14.1l-4.2 4.2"></path>
+      </svg>
+      ПромВентиляция
+    </a>
+    <nav class="header-nav">
+      <a href="#about">О компании</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#services">Услуги</a>
+      <a href="#advantages">Преимущества</a>
+      <a href="#contacts">Контакты</a>
+      <a href="bim.html">BIM-библиотека</a>
+      <a href="order.html" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Сформировать КП
+      </a>
+    </nav>
+    <button id="theme-toggle" class="btn btn-outline" aria-label="Переключить тему">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line>
+        <line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line>
+        <line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="site-main">
+  <section class="hero">
+    <div class="container hero__inner">
+      <div class="hero__content">
+        <div class="hero__badge">Производственно-монтажная компания с 1995 года</div>
+        
+        <h1 class="hero__title-company">ПромВентиляция</h1>
+        <h2 class="hero__subtitle">Чистый воздух и благоприятный климат для вашего бизнеса</h2>
+        
+        <div class="hero__divider"></div>
+        
+        <p class="hero__desc">Проектируем, производим и монтируем системы вентиляции, отопления и кондиционирования любой сложности</p>
+        
+        <div class="hero__actions">
+          <button id="discuss-project-btn" class="btn btn-primary" style="padding: 16px 40px; font-size: 1.2rem;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px;">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            Обсудить проект
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about section" id="about">
+    <div class="container about__grid">
+      <div class="about__text">
+        <h2 class="section-title"><span>О компании «ПромВентиляция»</span></h2>
+        <p>Мы — производственно-монтажная компания, работающая на рынке инженерных систем с 1995 года. За более чем 30 лет мы реализовали сотни проектов по созданию комфортного и технологически правильного микроклимата на промышленных объектах, в коммерческих зданиях и социальных учреждениях Архангельской области и за её пределами.</p>
+        <p>Основной профиль — строительство, реконструкция и модернизация систем вентиляции. Мы обеспечиваем полный цикл: от разработки проекта и изготовления металлоконструкций до монтажа, автоматизации и пусконаладки.</p>
+      </div>
+      <div class="about__stats">
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8" r="7"></circle>
+              <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+            </svg>
+          </div>
+          <div class="stat-text">
+            <div class="stat-number">30+</div>
+            <div class="stat-label">лет успешной работы</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline>
+            </svg>
+          </div>
+          <div class="stat-text">
+            <div class="stat-number">500+</div>
+            <div class="stat-label">реализованных объектов</div>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </div>
+          <div class="stat-text">
+            <div class="stat-number">100%</div>
+            <div class="stat-label">соблюдение сроков сдачи</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Раздел Галерея (Bento Grid) -->
+  <section class="gallery section" id="gallery">
+    <div class="container">
+      <h2 class="section-title"><span>Наши работы</span></h2>
+      <p class="section-subtitle">Наведите на карточку, чтобы увидеть фотографию объекта. Нажмите, чтобы увеличить.</p>
+      
+      <div class="bento-gallery">
+        
+        <!-- Плитка 1 (Широкая) -->
+        <div class="gallery-tile bento-wide" style="--hover-bg: url('img/gallery1.webp');" data-img="img/gallery1.webp">
+          <div class="tile-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+            <h3>Промышленная вентиляция</h3>
+            <p>Завод "Красная Кузница"</p>
+          </div>
+        </div>
+
+        <!-- Плитка 2 (Высокая) -->
+        <div class="gallery-tile bento-tall" style="--hover-bg: url('img/gallery2.webp');" data-img="img/gallery2.webp">
+          <div class="tile-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+            <h3>Производство воздуховодов</h3>
+            <p>Собственный цех</p>
+          </div>
+        </div>
+
+        <!-- Плитка 3 (Обычная) -->
+        <div class="gallery-tile" style="--hover-bg: url('img/gallery3.webp');" data-img="img/gallery3.webp">
+          <div class="tile-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+            <h3>Монтаж</h3>
+            <p>ТЦ "Москва"</p>
+          </div>
+        </div>
+
+        <!-- Плитка 4 (Обычная) -->
+        <div class="gallery-tile" style="--hover-bg: url('img/gallery4.webp');" data-img="img/gallery4.webp">
+          <div class="tile-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            <h3>Автоматика</h3>
+            <p>Системы диспетчеризации</p>
+          </div>
+        </div>
+
+        <!-- Плитка 5 (Широкая) -->
+        <div class="gallery-tile bento-wide" style="--hover-bg: url('img/gallery5.webp');" data-img="img/gallery5.webp">
+          <div class="tile-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+            <h3>Сервисное обслуживание</h3>
+            <p>Планово-предупредительные работы</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="services section section-alt" id="services">
+    <div class="container">
+      <h2 class="section-title"><span>Направления деятельности</span></h2>
+      <p class="section-subtitle">Предлагаем полный спектр решений для создания оптимального микроклимата и промышленной вентиляции.</p>
+      
+      <div class="services__grid">
+        <article class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+              <path d="M2 2l7.586 7.586"></path>
+              <circle cx="11" cy="11" r="2"></circle>
+            </svg>
+          </div>
+          <h3 class="service-title">Проектирование систем вентиляции</h3>
+          <p class="service-desc">Разработка проектной и рабочей документации на системы вентиляции, аспирации, отопления и кондиционирования с учетом технологических особенностей объекта и требований нормативов.</p>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+              <line x1="12" y1="22.08" x2="12" y2="12"></line>
+            </svg>
+          </div>
+          <h3 class="service-title">Производство воздуховодов</h3>
+          <p class="service-desc">Собственное производство металлических воздуховодов, фасонных изделий, вентиляционных решеток, а также изготовление нестандартных металлоконструкций по чертежам заказчика.</p>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+            </svg>
+          </div>
+          <h3 class="service-title">Монтаж климатического оборудования</h3>
+          <p class="service-desc">Профессиональная установка промышленных вентиляторов, калориферов, систем аспирации, кондиционеров и центральных кондиционеров на объектах любой сложности.</p>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </div>
+          <h3 class="service-title">Автоматика и управление</h3>
+          <p class="service-desc">Производство и монтаж приборов автоматического регулирования, систем диспетчеризации и управления вентиляционным оборудованием для оптимального энергопотребления.</p>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="2" x2="12" y2="22"></line>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line>
+              <line x1="19.07" y1="4.93" x2="4.93" y2="19.07"></line>
+            </svg>
+          </div>
+          <h3 class="service-title">Холодоснабжение и отопление</h3>
+          <p class="service-desc">Изготовление и монтаж промышленного холодильного оборудования, систем теплоснабжения и отопления, обеспечивающих стабильный температурный режим.</p>
+        </article>
+
+        <article class="service-card">
+          <div class="service-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4"></path>
+            </svg>
+          </div>
+          <h3 class="service-title">Сервис и обслуживание</h3>
+          <p class="service-desc">Регулярное техническое обслуживание, диагностика и ремонт установленного оборудования, а также консультационная поддержка на всех этапах эксплуатации.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Обновленный раздел Преимущества -->
+  <section class="advantages section" id="advantages">
+    <div class="container">
+      <h2 class="section-title"><span>Почему выбирают нас</span></h2>
+      <div class="advantages__list">
+        <div class="advantage-item">
+          <div class="adv-number">01</div>
+          <div class="adv-content">
+            <h3>Полный цикл работ</h3>
+            <div class="adv-divider"></div>
+            <p>От проектирования и производства до монтажа и сдачи объекта «под ключ».</p>
+            <div class="adv-extra">
+              <p>Мы берем на себя все этапы: от первой встречи и разработки проекта до пусконаладки и подписания актов. Вам не нужно искать отдельных подрядчиков.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="advantage-item">
+          <div class="adv-number">02</div>
+          <div class="adv-content">
+            <h3>Собственное производство</h3>
+            <div class="adv-divider"></div>
+            <p>Изготавливаем воздуховоды и металлоконструкции самостоятельно, что позволяет контролировать качество и сроки.</p>
+            <div class="adv-extra">
+              <p>Современный станочный парк и опытные инженеры позволяют нам изготавливать детали любой сложности в кратчайшие сроки без потери качества.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="advantage-item">
+          <div class="adv-number">03</div>
+          <div class="adv-content">
+            <h3>Опыт с 1995 года</h3>
+            <div class="adv-divider"></div>
+            <p>Глубокая экспертиза в промышленной вентиляции и знание специфики работы на объектах в районах Крайнего Севера.</p>
+            <div class="adv-extra">
+              <p>За 30 лет мы реализовали сотни успешных проектов в самых сложных климатических условиях, что подтверждает надежность наших решений.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="advantage-item">
+          <div class="adv-number">04</div>
+          <div class="adv-content">
+            <h3>Гарантия и сервис</h3>
+            <div class="adv-divider"></div>
+            <p>Предоставляем гарантию на оборудование и монтажные работы, консультируем по работе оборудования на этапе эксплуатации.</p>
+            <div class="adv-extra">
+              <p>В случае возникновения вопросов, наша сервисная служба оперативно выедет на объект, проведет диагностику и устранит неисправность.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Обновленный раздел Контакты -->
+  <section class="contacts section section-alt" id="contacts">
+    <div class="container">
+      <h2 class="section-title"><span>Свяжитесь с нами</span></h2>
+      <div class="contacts__wrapper">
+        
+        <!-- Левая часть: Призыв, кнопки и контактная информация -->
+        <div class="contacts__left">
+          <h3>Давайте обсудим ваш проект</h3>
+          <p>Напишите нам или позвоните, и мы ответим на все вопросы. Мы всегда на связи в рабочее время.</p>
+          
+          <div class="contact-methods">
+            <a href="tel:+78185242606" class="btn btn-primary contact-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              +7 (81852) 4-26-06
+            </a>
+            <a href="mailto:promvent@atnet.ru" class="btn btn-primary contact-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              promvent@atnet.ru
+            </a>
+          </div>
+
+          <!-- Блок с адресом и временем работы (перемещен влево) -->
+          <div class="contact-info-blocks">
+            <div class="contact-text-block">
+              <h4>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                Адрес
+              </h4>
+              <p>164901, Архангельская область,<br>г. Новодвинск, ул. Декабристов, д. 20<br>(2 этаж)</p>
+            </div>
+            
+            <div class="contact-text-block">
+              <h4>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                Режим работы
+              </h4>
+              <p>Пн–Пт: 08:00 – 12:00, 13:00 – 17:00<br>Суббота и воскресенье — выходные</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая часть: Форма заказа -->
+        <div class="contacts__right">
+          <form id="order-form" class="contact-form" novalidate>
+            <h3>Оставить заявку</h3>
+            
+            <div class="form-group">
+              <label for="user-name">Ваше имя *</label>
+              <input type="text" id="user-name" name="name" required placeholder="Иван Иванов">
+            </div>
+            
+            <div class="form-group">
+              <label for="user-phone">Телефон *</label>
+              <input type="tel" id="user-phone" name="phone" required placeholder="+7 (___) ___-__-__">
+            </div>
+            
+            <div class="form-group">
+              <label for="user-email">Email</label>
+              <input type="email" id="user-email" name="email" placeholder="example@mail.ru">
+            </div>
+            
+            <div class="form-group">
+              <label for="user-message">Описание проекта</label>
+              <textarea id="user-message" name="message" rows="4" placeholder="Кратко опишите вашу задачу или объем работ..."></textarea>
+            </div>
+            
+            <div class="form-group checkbox-group" style="display: flex; align-items: flex-start; gap: 10px; margin-bottom: 15px;">
+              <input type="checkbox" id="user-consent" name="consent" required style="width: 18px; height: 18px; margin-top: 3px; cursor: pointer; accent-color: var(--accent);">
+              <label for="user-consent" style="font-size: 0.85rem; line-height: 1.4; cursor: pointer;">
+                Я даю согласие на обработку персональных данных в соответствии с 
+                <a href="consent.html" class="privacy-link" id="consent-link">Согласием на обработку</a> 
+                и <a href="privacy.html" class="privacy-link">Политикой конфиденциальности</a>.
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary form-submit">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+              Отправить заявку
+            </button>
+          </form>
+        </div>
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- Карта 2ГИС на всю ширину -->
+  <section class="map">
+    <div class="map__container">
+      <iframe 
+        src="https://widgets.2gis.com/widget?type=firmsonmap&options=%7B%22pos%22%3A%7B%22lat%22%3A64.42495%2C%22lon%22%3A40.810498%2C%22zoom%22%3A16%7D%2C%22opt%22%3A%7B%22city%22%3A%22novodvinsk%22%7D%2C%22org%22%3A%226896665210417108%22%7D" 
+        width="100%" 
+        height="500" 
+        frameborder="0" 
+        style="display:block; border:0;"
+        title="Карта расположения ООО ПромВентиляция в Новодвинске">
+      </iframe>
+    </div>
+  </section>
+
+  <footer class="page-footer">
+    <div class="container footer__inner">
+      <div class="footer-brand">
+        <span class="footer-logo">
+          <svg class="logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 9V3"></path>
+            <path d="M12 15v6"></path>
+            <path d="M15 12h6"></path>
+            <path d="M9 12H3"></path>
+            <path d="M14.1 14.1l4.2 4.2"></path>
+            <path d="M9.9 9.9L5.7 5.7"></path>
+            <path d="M14.1 9.9l4.2-4.2"></path>
+            <path d="M9.9 14.1l-4.2 4.2"></path>
+          </svg>
+          ПромВентиляция
+        </span>
+        <p>Проектирование, производство и монтаж инженерных систем.<br>Работаем с 1995 года.</p>
+      </div>
+    <nav class="footer-nav">
+      <a href="index.html#about">О компании</a>
+      <a href="index.html#gallery">Галерея</a>
+      <a href="index.html#services">Услуги</a>
+      <a href="index.html#advantages">Преимущества</a>
+      <a href="index.html#contacts">Контакты</a>
+      <a href="order.html">Сформировать КП</a>
+      <a href="bim.html">BIM-библиотека</a>
+    </nav>
+      <div class="footer-copy">
+        <small>&copy; 1995–2026 ООО «ПромВентиляция». Все права защищены. Разработал duryagin1995@yandex.ru</small>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<a href="#" class="scroll-top" aria-label="Наверх">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="19" x2="12" y2="5"></line>
+    <polyline points="5 12 12 5 19 12"></polyline>
+  </svg>
+</a>
+
+<!-- Модальное окно для просмотра фото -->
+<div id="lightbox" class="lightbox">
+  <span class="lightbox-close">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="18" y1="6" x2="6" y2="18"></line>
+      <line x1="6" y1="6" x2="18" y2="18"></line>
+    </svg>
+  </span>
+  <img src="" alt="Просмотр фото" id="lightbox-img">
+</div>
+
+<script src="script.js"></script>
+
+<!-- HTML-разметка виджета -->
+<div id="ai-chat-widget">
+  <div id="ai-chat-header">
+    <span>ИИ-Ассистент ПромВентиляция</span>
+    <button id="ai-chat-close" aria-label="Закрыть чат">&times;</button>
+  </div>
+  <div id="ai-chat-messages">
+    <div class="ai-msg bot">Здравствуйте! Я — ИИ-консультант компании «ПромВентиляция». Могу подсказать по услугам, срокам или помочь с расчётом. Чем я могу вам помочь?</div>
+  </div>
+  <div id="ai-chat-input-area">
+    <textarea id="ai-chat-input" class="input chat-textarea" placeholder="Напишите сообщение..." rows="1"></textarea>
+    <button id="ai-chat-send" aria-label="Отправить">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<button id="ai-chat-toggle" aria-label="Открыть чат">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+  </svg>
+</button>
+
+</body>
+</html>
