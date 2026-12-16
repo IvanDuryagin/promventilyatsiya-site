@@ -18,6 +18,7 @@
 | `bim-generator/` | Python-микросервис генерации геометрии (FastAPI + ifcopenshell) |
 | `schema.sql` | Таблица `bim_generations` (журнал генераций, задел под PostgreSQL) |
 | `docker-compose.yml`, `nginx.conf` | Оркестрация и реверс-прокси для продакшена |
+| `Dockerfile`, `.dockerignore` | Образ Node.js-приложения (статика + API) |
 | `.env.example` | Шаблон переменных окружения |
 
 ## Требования
@@ -159,12 +160,32 @@ curl -I http://localhost:3000/bim-library.zip
 ## Docker
 
 ```bash
-cp .env.example .env   # заполнить GIGACHAT_AUTH_KEY и DB_PASSWORD
-docker compose up --build
+cp .env.example .env          # заполнить GIGACHAT_AUTH_KEY (DB_PASSWORD опционален)
+docker compose up -d --build  # сайт будет доступен на http://localhost
 ```
 
 `docker-compose.yml` поднимает nginx (80/443), Node-приложение, `bim-generator`,
 PostgreSQL (с применением `schema.sql`) и Redis. Внутри сети `BIM_GENERATOR_URL=http://bim-generator:5000`.
+
+| Сервис | Образ / сборка | Примечание |
+|--------|----------------|------------|
+| `nginx` | `nginx:alpine` | Единственная точка входа: `80`/`443` → `app:3000` (`nginx.conf`) |
+| `app` | `./Dockerfile` (Node 20 Alpine) | `npm ci --omit=dev`, статика и API на порту 3000; healthcheck по `/api/elements` |
+| `bim-generator` | `./bim-generator/Dockerfile` (Python 3.11 slim-bookworm) | `ifcopenshell` ставится готовым manylinux-колесом; healthcheck по `/health`, `app` ждёт `service_healthy` |
+| `postgres` | `postgres:15-alpine` | Пароль: `${DB_PASSWORD:-promvent}`, схема применяется из `schema.sql` |
+| `redis` | `redis:7-alpine` | Задел под кэш/очереди |
+
+В образы не попадают `node_modules`, `venv`, `.env`, `token.txt` (`.dockerignore` в корне и в `bim-generator/`).
+
+Полезные команды:
+
+```bash
+docker compose ps                 # статусы и healthcheck'и
+docker compose logs -f app        # логи Node.js (ошибки GigaChat-чата видны здесь)
+docker compose logs -f bim-generator
+docker compose up -d --build app bim-generator   # пересобрать только изменённые сервисы
+docker compose down               # остановить (тома pg_data/redis_data сохраняются)
+```
 
 ## Известные ограничения
 

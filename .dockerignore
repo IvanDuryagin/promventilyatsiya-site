@@ -1,0 +1,19 @@
+# Контекст сборки Node-приложения (Dockerfile в корне)
+node_modules
+venv
+.git
+.gitignore
+.env
+.env.*
+token.txt
+
+# Python-микросервис собирается отдельным образом (bim-generator/Dockerfile)
+bim-generator
+
+# Кэш и системный мусор
+__pycache__
+*.pyc
+.DS_Store
+Thumbs.db
+*.md
+struct.txt
