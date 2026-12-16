@@ -1,0 +1,21 @@
+# Зависимости Node.js
+node_modules/
+
+# Секреты: реальные файлы окружения и токены НИКОГДА не коммитим
+.env
+.env.*
+!.env.example
+token.txt
+
+# Python-виртуальные окружения
+venv/
+bim-generator/venv/
+
+# Python-кэш
+__pycache__/
+pycache/
+*.pyc
+
+# Системные файлы
+.DS_Store
+Thumbs.db
