@@ -24,11 +24,11 @@ promventilyaciya-site/
 │   ├── elements/                  # Модули генерации геометрии
 │   │   ├── __init__.py
 │   │   ├── geometry.py            # Каркас сетки: сечения, протяжка, булевы операции
-│   │   ├── ducts.py               # Воздуховоды (круглые/прямоугольные)
-│   │   └── fittings.py            # Отводы, тройники, переходы, адаптеры, заглушки
+│   │   ├── ducts.py               # Воздуховоды: cylinder, rect
+│   │   └── fittings.py            # Отводы, переходы, тройники, крестовины, утка, заглушка, зонт
 │   ├── main.py                    # FastAPI: /generate, /generate-glb, /health
-│   ├── ifc_core.py                # Ядро IFC4 (проект/этаж, IfcFacetedBrep, Pset)
-│   ├── schemas.py                 # Pydantic-валидация диапазонов параметров
+│   ├── ifc_core.py                # Ядро IFC4 (проект/этаж, IfcFacetedBrep, Pset_PromVent_*)
+│   ├── schemas.py                 # Pydantic-валидация: 13 типов палитры, ключи, диапазоны
 │   ├── requirements.txt
 │   └── Dockerfile
 ├── docker-compose.yml             # Оркестрация: nginx, app, bim-generator, postgres, redis
@@ -40,8 +40,15 @@ promventilyaciya-site/
 └── README.md                      # Документация: запуск, API, типы деталей
 
 Примечания:
-* Модуля elements/adapters.py нет — адаптеры и заглушки реализованы в elements/fittings.py
-  (generate_adapter, generate_plug), общие примитивы — в elements/geometry.py.
+* Модуля elements/adapters.py нет — переходы, заглушка и зонт реализованы в
+  elements/fittings.py (generate_adapter_rect, generate_adapter_round,
+  generate_cap, generate_hood), общие примитивы — в elements/geometry.py.
+* Типы деталей BIM — ровно 13 листьев палитры калькулятора (cylinder, rect,
+  elbow_exact, elbow_rect, adapter_rect, adapter_round, tee, tee_rect, cross,
+  cross_rect, duck, cap, hood); ключи параметров — diameter, length, A, B, a, b,
+  c, d, d2, D2, R_oc, alpha, d1, l1/h1, L, L1, L2, P. Сводка типов и ключей
+  продублирована в server.js (BIM_TYPE_PARAMS), bim.js (BIM_TYPE_CONFIG) и
+  bim-generator/schemas.py (PARAM_RANGES / TYPE_KEYS / REQUIRED_KEYS).
 * PostgreSQL (pg) в server.js пока не подключён: /api/lead и журнал генераций пишутся в лог.
 * bim-library.zip лежит в корне и раздаётся express.static; ссылка — в bim.html.
 * Калькулятор заказа (order.html/order.js) считает площадь по формулам vent-calc

@@ -77,6 +77,15 @@ node server.js
 | `POST` | `/api/bim/generate` | Прокси → `POST /generate` генератора (IFC) |
 | `POST` | `/api/bim/preview` | Прокси → `POST /generate-glb` генератора (GLB) |
 
+`/api/bim/parse-prompt` строит системный промпт из `BIM_TYPE_PARAMS` (13 типов
+палитры) и нормализует ответ (`normalizeBimParsed`): `type` — только из палитры,
+`params` — только числовые ключи этого типа, `h1` у зонта приводится к `l1`.
+`/api/bim/generate` и `/api/bim/preview` проверяют `type` по тому же списку и
+пробрасывают текст ошибки валидации генератора как `400 { error }`.
+Страница `bim.html` строит поля панели параметров из `BIM_TYPE_CONFIG` в `bim.js`
+(ключи, подписи, диапазоны и обязательность совпадают с палитрой; у отводов
+длина осевой линии `L = π·R_oc·alpha/180°` показывается только для чтения).
+
 ### Калькулятор заказа (`order.html` + `order.js`)
 
 Калькулятор площадей перенесён из проекта `vent-calc`: те же формулы развёртки,
@@ -118,51 +127,82 @@ SVG-чертежи `img/parts/<formula_type>.svg` (без `<model-viewer>` и `.
 Тело запроса одинаковое для `/generate` и `/generate-glb`:
 
 ```json
-{ "type": "round-duct", "params": { "diameter": 315, "length": 1500, "thickness": 0.7 } }
+{ "type": "elbow_rect", "params": { "A": 400, "B": 200, "R_oc": 400, "alpha": 90 } }
 ```
 
 ## Типы деталей и параметры
 
-Все размеры передаются в **миллиметрах**, в IFC-модель записываются в метрах.
-Диапазоны проверяются в `bim-generator/schemas.py`:
+Типы деталей и ключи параметров — это ровно палитра калькулятора заказа:
+`formula_type` листьев `elementsData` (`server.js`) и поля карточки свойств
+`order.js` (`CARD_UI` / `EXTRA_DIM_DEFS`). Все размеры — в **миллиметрах**,
+угол `alpha` — в градусах; в IFC-модель размеры пишутся в метрах.
+Толщина стенки не передаётся: она фиксирована (0.7 мм, `DEFAULT_WALL_MM`).
 
-`thickness` 0.4–2.0 (по умолчанию 0.7), `diameter` 50–2000, `width`/`height` 50–2000, `length` 100–6000.
+Диапазоны (`bim-generator/schemas.py`, `PARAM_RANGES`): `diameter`, `A`, `B`,
+`a`, `b`, `c`, `d`, `d2`, `D2` — 50–2000; `d1` — 50–4000; `length` — 100–6000;
+`R_oc`, `L`, `L1`, `L2` — 50–6000; `l1` — 0–6000; `h1` — 0–3000; `P` — 0–500; `alpha` — 1–180.
+`P` и `l1` могут быть `0` (нет припуска / нет смещения).
 
-| Тип | Обязательные параметры | Дополнительные (необяз.) | Что означает |
-|-----|------------------------|--------------------------|--------------|
-| `round-duct` | `diameter`, `length` | `thickness`, `material` | Круглый воздуховод вдоль оси X |
-| `rect-duct` | `width`, `height`, `length` | `thickness`, `material` | Прямоугольный воздуховод (ширина — Y, высота — Z) |
-| `round-elbow` | `diameter`, `length` | `angle` (град., 90) | Отвод: `length` = радиус изгиба по оси |
-| `rect-elbow` | `width`, `height`, `length` | `angle` (град., 90) | Прямоугольный отвод, радиус не меньше 1.1·h/2 |
-| `round-tee` | `diameter`, `length` | `branch_length` (= length/2) | Тройник: магистраль по X, ответвление вверх |
-| `rect-tee` | `width`, `height`, `length` | `branch_length` (= length/2) | Прямоугольный тройник |
-| `reducer` | `diameter`, `length` (или `width`/`height`) | `diameter2` (или `width2`/`height2`) | Переход; второй размер по умолчанию 70 % первого |
-| `adapter` | `width`, `height`, `length` | `diameter`, `branch_length` | Короб с круглым патрубком сверху |
-| `plug` | `diameter`, `length` | `collar_length` (15 мм) | Круглая заглушка с обжимным пояском |
+| Тип (`type`) | Деталь | Обязательные | Дополнительные | Геометрия |
+|---|---|---|---|---|
+| `cylinder` | Воздуховод круглый | `diameter`, `length` | — | Цилиндр вдоль X |
+| `rect` | Воздуховод прямоугольный | `length`, `A`, `B` | — | Короб: A — по Y, B — по Z |
+| `elbow_exact` | Отвод круглый | `diameter` | `length`*, `R_oc` (= D), `alpha` (90°) | Секторный отвод, `L = π·R_oc·alpha/180°` |
+| `elbow_rect` | Отвод прямоугольный | `A`, `B` | `length`*, `R_oc` (= A), `alpha` (90°) | Прямоугольный отвод, гиб по стороне A |
+| `adapter_rect` | Переход с круглого на прямоугольный | `diameter`, `length` | `A`, `B` | Круг (x=0) → прямоугольник (x=L) |
+| `adapter_round` | Переход круглый | `diameter`, `length` | `D2` | Усечённый конус D → D2 (без D2 — труба) |
+| `tee` | Тройник круглый | `diameter`, `length` | `d`, `L1` (= L/2) | Ствол по X, ответвление вверх |
+| `tee_rect` | Тройник прямоугольный | `A`, `B`, `L1`, `L2` | `a` (= A), `b` (= B) | Ствол L1, ответвление L2 вверх |
+| `cross` | Крестовина круглая | `diameter`, `length` | `d`, `d2`, `L1`, `L2` | Ствол по X, два патрубка |
+| `cross_rect` | Крестовина прямоугольная | `A`, `B`, `L`, `L1`, `L2` | `a`, `b`, `c`, `d` | Ствол L, патрубки L1 и L2 |
+| `duck` | Утка круглая | `diameter`, `length` | `l1` (смещение), `P` (0) | Смещённая вставка, `L_оси = √(L² + l1²)` |
+| `cap` | Заглушка круглая | `diameter` | `P` (глубина, 50) | Стакан с дном |
+| `hood` | Зонт вытяжной | `diameter`, `length` | `d1` (= 2·D), `l1`/`h1` (конус) | Труба + конический зонт |
 
-Устаревшие алиасы `elbow` → `round-elbow` и `tee` → `round-tee` поддерживаются
-(`schemas.py`, `main.py`). Значения по умолчанию совпадают с формой на `bim.html`: Ø315, 400×200, L 1500 мм.
+`*` У отводов `length` — расчётная осевая длина из карточки калькулятора
+(`L = π·R_oc·alpha/180°`); ключ принимается в запросе, но геометрия строится по
+`R_oc` и `alpha` (в панели `bim.html` поле L только для чтения).
+
+Ключ `h1` (высота конуса зонта в старых записях калькулятора) принимается как
+алиас `l1`: `schemas.py` допускает оба ключа у `hood`, а `server.js`
+(`normalizeBimParsed`) переводит `h1` → `l1`. Значения по умолчанию совпадают с
+панелью на `bim.html`: Ø315, 400×200, L 1500 мм, отвод 90°, ствол 1000,
+патрубок 500, глубина заглушки 50 мм.
+
+Неизвестный тип, ключи старого API (`width`, `height`, `thickness`, `material`,
+`diameter2`), ключ «чужого» типа (например `diameter` у `rect`) или значение
+вне диапазона → `422` от генератора; прокси `server.js` отдаёт это как
+`400 { error }` с текстом причины.
 
 ## Структура генератора
 
 ```
 bim-generator/
 ├── main.py              # FastAPI: /generate, /generate-glb, /health
-├── schemas.py           # Pydantic-валидация диапазонов
+├── schemas.py           # Pydantic-валидация: типы, ключи, диапазоны, обязательные
 ├── ifc_core.py          # IFC4: проект/здание/этаж, IfcFacetedBrep, наборы свойств
 ├── requirements.txt
 ├── Dockerfile
 └── elements/
     ├── __init__.py
     ├── geometry.py      # Каркас сетки: сечения, протяжка по пути, булевы операции
-    ├── ducts.py         # Круглые и прямоугольные воздуховоды
-    └── fittings.py      # Отводы, тройники, переходы, адаптеры, заглушки
+    ├── ducts.py         # Воздуховоды: cylinder, rect
+    └── fittings.py      # Отводы, переходы, тройники, крестовины, утка, заглушка, зонт
 ```
 
-Каждая деталь строится как замкнутая (watertight) оболочка с согласованным обходом граней
-и записывается в IFC как `IfcFacetedBrep` с двумя наборами свойств:
-`Pset_DuctSegmentCommon` (габариты/диаметр) и `Pset_PromVent_Product` (тип, материал, толщина).
-Детали лежат вдоль оси X; толщина стенки в модели — фактическая (мм → м).
+Каждая деталь строится как замкнутая (watertight) оболочка с согласованным
+обходом граней и пишется в IFC как `IfcFacetedBrep`. Круглые воздуховоды —
+`IfcDuctSegment`, остальные типы — `IfcDuctFitting`. Наборы свойств:
+
+* `Pset_DuctSegmentCommon` — `NominalDiameter` (или сторона A), `Length` (мм);
+* `Pset_PromVent_Product` — изготовитель, артикул, `ElementType` (тип палитры),
+  материал, толщина 0.7 мм, ГОСТ, сайт;
+* `Pset_PromVent_Params` — все переданные ключи палитры в мм/градусах (для
+  сверки с калькулятором).
+
+Отводы, переходы и утка строятся протяжкой кольцевого сечения (без булевых
+операций), тройники, крестовины, заглушка и зонт — объединением/вычитанием
+замкнутых тел (движок `manifold`). Детали лежат вдоль оси X.
 
 ## BIM-библиотека для ArchiCAD
 
@@ -176,20 +216,25 @@ bim-generator/
 # 1. Проверка Python-генератора
 curl http://localhost:5000/health
 curl -X POST http://localhost:5000/generate -H "Content-Type: application/json" \
-  -d "{\"type\":\"round-duct\",\"params\":{\"diameter\":315,\"length\":1500,\"thickness\":0.7}}" -o test.ifc
+  -d "{\"type\":\"cylinder\",\"params\":{\"diameter\":315,\"length\":1500}}" -o test.ifc
 
 # 2. Проверка прокси через Node.js
 curl -X POST http://localhost:3000/api/bim/generate -H "Content-Type: application/json" \
-  -d "{\"type\":\"rect-duct\",\"params\":{\"width\":400,\"height\":200,\"length\":1500,\"thickness\":0.7}}" -o test2.ifc
+  -d "{\"type\":\"rect\",\"params\":{\"length\":1500,\"A\":400,\"B\":200}}" -o test2.ifc
 curl -X POST http://localhost:3000/api/bim/preview -H "Content-Type: application/json" \
-  -d "{\"type\":\"round-tee\",\"params\":{\"diameter\":315,\"length\":600,\"thickness\":0.7}}" -o test.glb
+  -d "{\"type\":\"tee\",\"params\":{\"diameter\":315,\"length\":1000,\"d\":200,\"L1\":500}}" -o test.glb
 
-# 3. Калькулятор площадей: площадь и строка «Параметры»
+# 3. Разбор промпта (ответ нормализован под ключи палитры)
+curl -X POST http://localhost:3000/api/bim/parse-prompt -H "Content-Type: application/json" \
+  -d "{\"prompt\":\"Отвод прямоугольный 400 на 200, радиус 400, угол 90\"}"
+# → {"type":"elbow_rect","params":{"A":400,"B":200,"R_oc":400,"alpha":90},"message":"...","clarifications":[]}
+
+# 4. Калькулятор площадей: площадь и строка «Параметры»
 curl -X POST http://localhost:3000/api/calculate -H "Content-Type: application/json" \
   -d "{\"element_id\":2,\"diameter\":200,\"length\":1000}"
 # → {"area":0.6283185307179586,"params_text":"D=200, L=1000"}
 
-# 4. Библиотека отдаётся как статика
+# 5. Библиотека отдаётся как статика
 curl -I http://localhost:3000/bim-library.zip
 ```
 
@@ -228,8 +273,12 @@ docker compose down               # остановить (тома pg_data/redis
 * PostgreSQL пока не подключён в `server.js`: заявки `/api/lead` и факты генераций пишутся
   только в лог консоли. Таблица `bim_generations` в `schema.sql` и переменные `DB_*`
   в `docker-compose.yml` — задел под подключение пакета `pg`.
-* Отдельного модуля `elements/adapters.py` нет: адаптеры и заглушки реализованы
-  в `elements/fittings.py` (`generate_adapter`, `generate_plug`).
+* Отдельного модуля `elements/adapters.py` нет: переходы, заглушка и зонт
+  реализованы в `elements/fittings.py` (`generate_adapter_rect`,
+  `generate_adapter_round`, `generate_cap`, `generate_hood`).
+* У `hood` высота конуса в палитре может приходить как `l1` (карточка свойств) или
+  `h1` (старые записи); генератор принимает оба ключа, `Pset_PromVent_Params`
+  сохраняет тот, что пришёл в запросе.
 * Запросы к GigaChat идут с `rejectUnauthorized: false` (сертификат Sber) — осознанное решение.
 * Страница `/bim.html` обращается к `/api/bim/*`, поэтому открывать её нужно через Node.js-сервер,
   а не как локальный файл.

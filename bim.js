@@ -3,56 +3,269 @@
  * Работает в паре с script.js (тема, уведомления showNotification).
  *
  * Содержание:
- *   1. Ссылки на DOM-элементы формы и чата
- *   2. Панель параметров (шестерёнка) и переключение полей по типу детали
- *   3. Чат распознавания промпта (POST /api/bim/parse-prompt)
- *   4. Генерация IFC (POST /api/bim/generate) и 3D-превью (POST /api/bim/preview)
+ *   1. Конфигурация типов деталей (ключи палитры калькулятора)
+ *   2. Ссылки на DOM-элементы формы и чата
+ *   3. Панель параметров (шестерёнка): поля по типу детали
+ *   4. Чат распознавания промпта (POST /api/bim/parse-prompt)
+ *   5. Генерация IFC (POST /api/bim/generate) и 3D-превью (POST /api/bim/preview)
  */
 
 // ==========================================
-// 1. Ссылки на DOM-элементы формы и чата
+// 1. Конфигурация типов деталей (ключи палитры калькулятора)
+// ==========================================
+// Типы и ключи совпадают с палитрой заказа: formula_type листьев elementsData
+// в server.js, поля карточки свойств order.js (CARD_UI / extraDimDef).
+// Диапазоны и обязательность синхронизированы с server.js (BIM_TYPE_PARAMS)
+// и bim-generator/schemas.py (PARAM_RANGES / TYPE_KEYS / REQUIRED_KEYS).
+// Размеры — в мм, угол alpha — в градусах.
+const BIM_AUTO_AXIS_TYPES = ['elbow_exact', 'elbow_rect'];
+const BIM_BEND_ANGLE_DEG = 90;
+
+const BIM_TYPE_CONFIG = {
+    cylinder: {
+        label: 'Воздуховод круглый',
+        fields: [
+            { key: 'diameter', label: 'Наружный диаметр D, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'length', label: 'Длина L, мм', min: 100, max: 6000, def: 1500, required: true }
+        ]
+    },
+    rect: {
+        label: 'Воздуховод прямоугольный',
+        fields: [
+            { key: 'length', label: 'Длина L, мм', min: 100, max: 6000, def: 1500, required: true },
+            { key: 'A', label: 'Сторона A, мм', min: 50, max: 2000, def: 400, required: true },
+            { key: 'B', label: 'Сторона B, мм', min: 50, max: 2000, def: 200, required: true }
+        ]
+    },
+    elbow_exact: {
+        label: 'Отвод круглый',
+        fields: [
+            { key: 'diameter', label: 'Диаметр D, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'R_oc', label: 'Радиус гиба R_oc, мм', min: 50, max: 6000, def: 315 },
+            { key: 'alpha', label: 'Угол alpha, °', min: 1, max: 180, def: 90 }
+        ]
+    },
+    elbow_rect: {
+        label: 'Отвод прямоугольный',
+        fields: [
+            { key: 'A', label: 'Сторона A, мм', min: 50, max: 2000, def: 400, required: true },
+            { key: 'B', label: 'Сторона B, мм', min: 50, max: 2000, def: 200, required: true },
+            { key: 'R_oc', label: 'Радиус гиба R_oc, мм', min: 50, max: 6000, def: 400 },
+            { key: 'alpha', label: 'Угол alpha, °', min: 1, max: 180, def: 90 }
+        ]
+    },
+    adapter_rect: {
+        label: 'Переход с круглого на прямоугольный',
+        fields: [
+            { key: 'diameter', label: 'D — круглый торец, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'length', label: 'Длина перехода L, мм', min: 100, max: 6000, def: 500, required: true },
+            { key: 'A', label: 'Сторона A, мм', min: 50, max: 2000, def: 400 },
+            { key: 'B', label: 'Сторона B, мм', min: 50, max: 2000, def: 200 }
+        ]
+    },
+    adapter_round: {
+        label: 'Переход круглый',
+        fields: [
+            { key: 'diameter', label: 'D1 — большой торец, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'length', label: 'Длина (высота) перехода L, мм', min: 100, max: 6000, def: 500, required: true },
+            { key: 'D2', label: 'D2 конечный, мм', min: 50, max: 2000, def: 250 }
+        ]
+    },
+    tee: {
+        label: 'Тройник круглый',
+        fields: [
+            { key: 'diameter', label: 'D ствола, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'length', label: 'Длина ствола L, мм', min: 100, max: 6000, def: 1000, required: true },
+            { key: 'd', label: 'd ответвления, мм', min: 50, max: 2000, def: 200 },
+            { key: 'L1', label: 'L1 участка, мм', min: 50, max: 6000, def: 500 }
+        ]
+    },
+    tee_rect: {
+        label: 'Тройник прямоугольный',
+        fields: [
+            { key: 'A', label: 'Сторона A ствола, мм', min: 50, max: 2000, def: 400, required: true },
+            { key: 'B', label: 'Сторона B ствола, мм', min: 50, max: 2000, def: 200, required: true },
+            { key: 'a', label: 'a ответвления, мм', min: 50, max: 2000, def: 400 },
+            { key: 'b', label: 'b ответвления, мм', min: 50, max: 2000, def: 200 },
+            { key: 'L1', label: 'L1 ствола, мм', min: 50, max: 6000, def: 1000, required: true },
+            { key: 'L2', label: 'L2 ответвления, мм', min: 50, max: 6000, def: 500, required: true }
+        ]
+    },
+    cross: {
+        label: 'Крестовина круглая',
+        fields: [
+            { key: 'diameter', label: 'D ствола, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'length', label: 'Длина ствола L, мм', min: 100, max: 6000, def: 1000, required: true },
+            { key: 'd', label: 'd первого патрубка, мм', min: 50, max: 2000, def: 200 },
+            { key: 'd2', label: 'd2 второго патрубка, мм', min: 50, max: 2000, def: 200 },
+            { key: 'L1', label: 'L1 участка, мм', min: 50, max: 6000, def: 500 },
+            { key: 'L2', label: 'L2 участка, мм', min: 50, max: 6000, def: 500 }
+        ]
+    },
+    cross_rect: {
+        label: 'Крестовина прямоугольная',
+        fields: [
+            { key: 'A', label: 'Сторона A ствола, мм', min: 50, max: 2000, def: 400, required: true },
+            { key: 'B', label: 'Сторона B ствола, мм', min: 50, max: 2000, def: 200, required: true },
+            { key: 'L', label: 'L ствола, мм', min: 50, max: 6000, def: 1000, required: true },
+            { key: 'a', label: 'a патрубка, мм', min: 50, max: 2000, def: 400 },
+            { key: 'b', label: 'b патрубка, мм', min: 50, max: 2000, def: 200 },
+            { key: 'c', label: 'c второго патрубка, мм', min: 50, max: 2000, def: 400 },
+            { key: 'd', label: 'd второго патрубка, мм', min: 50, max: 2000, def: 200 },
+            { key: 'L1', label: 'L1 участка, мм', min: 50, max: 6000, def: 500, required: true },
+            { key: 'L2', label: 'L2 участка, мм', min: 50, max: 6000, def: 500, required: true }
+        ]
+    },
+    duck: {
+        label: 'Утка круглая',
+        fields: [
+            { key: 'diameter', label: 'Диаметр D, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'length', label: 'Длина L, мм (до смещения)', min: 100, max: 6000, def: 1000, required: true },
+            { key: 'l1', label: 'l1 смещение утки, мм', min: 0, max: 6000, def: 300, allowZero: true },
+            { key: 'P', label: 'Припуск P, мм', min: 0, max: 500, def: 20, allowZero: true }
+        ]
+    },
+    cap: {
+        label: 'Заглушка круглая',
+        fields: [
+            { key: 'diameter', label: 'Диаметр D, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'P', label: 'Припуск P, мм', min: 0, max: 500, def: 50, allowZero: true }
+        ]
+    },
+    hood: {
+        label: 'Зонт вытяжной',
+        fields: [
+            { key: 'diameter', label: 'Диаметр трубы, мм', min: 50, max: 2000, def: 315, required: true },
+            { key: 'length', label: 'Длина трубы, мм', min: 100, max: 6000, def: 1000, required: true },
+            { key: 'd1', label: 'd1 диаметр зонта, мм', min: 50, max: 4000, def: 630 },
+            { key: 'l1', label: 'h1 (l1) — высота конуса, мм', min: 0, max: 6000, def: 300, allowZero: true }
+        ]
+    }
+};
+
+// ==========================================
+// 2. Ссылки на DOM-элементы формы и чата
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
     const promptInput = document.getElementById('bim-prompt');
     const btnParse = document.getElementById('btn-parse');
     const btnGenerate = document.getElementById('btn-generate');
     const typeSelect = document.getElementById('param-type');
-    const dInput = document.getElementById('param-d');
-    const hInput = document.getElementById('param-h');
-    const lInput = document.getElementById('param-l');
-    const thicknessInput = document.getElementById('param-thickness'); // Поле толщины
+    const fieldsHost = document.getElementById('bim-param-fields');
+    const paramsHint = document.getElementById('bim-params-hint');
+    const autoLengthGroup = document.getElementById('param-auto-length-group');
+    const autoLengthInput = document.getElementById('param-auto-length');
     const progressContainer = document.getElementById('gen-progress');
     const progressBar = document.getElementById('progress-bar');
     const chatMessages = document.getElementById('bim-chat-messages');
     const btnToggleParams = document.getElementById('btn-toggle-params');
     const paramsPanel = document.getElementById('bim-params-panel');
-    const paramHeightGroup = document.getElementById('param-height-group');
 
-    let currentParams = {};
+    // Введённые пользователем значения по ключам палитры (общие для всех типов:
+    // D/A/B/L и т.д. переносятся при переключении типа детали).
+    const paramValues = {};
 
     // ==========================================
-    // 2. Панель параметров (шестерёнка) и переключение полей по типу детали
+    // 3. Панель параметров (шестерёнка): поля по типу детали
     // ==========================================
-
-    // Прямоугольные детали: у них есть ширина и высота (остальные — круглые, только диаметр)
-    function isRectType(type) {
-        return type === 'rect-duct' || type === 'rect-elbow' || type === 'rect-tee' || type === 'adapter';
+    function typeConfig() {
+        return BIM_TYPE_CONFIG[typeSelect.value] || BIM_TYPE_CONFIG.cylinder;
     }
 
-    // Переключение видимости панели параметров (Шестерёнка)
+    function isAutoAxisType(type) {
+        return BIM_AUTO_AXIS_TYPES.indexOf(type) !== -1;
+    }
+
+    function toFinite(raw) {
+        if (raw === undefined || raw === null || raw === '') return NaN;
+        const value = Number(String(raw).trim().replace(',', '.'));
+        return isFinite(value) ? value : NaN;
+    }
+
+    // autoAxisLengthMm — длина осевой линии гиба L = π·R_oc·alpha/180°.
+    // Пустые R_oc/alpha берут значения по умолчанию: R = D (у прямоугольного
+    // отвода R = A), alpha = 90° — так же считают order.js и генератор.
+    function autoAxisLengthMm(values) {
+        const d = toFinite(values.diameter);
+        const a = toFinite(values.A);
+        const rawR = toFinite(values.R_oc);
+        const rawAlpha = toFinite(values.alpha);
+        let fallbackR = 0;
+        if (d > 0) fallbackR = d;
+        else if (a > 0) fallbackR = a;
+        const rOC = rawR > 0 ? rawR : fallbackR;
+        const alpha = (rawAlpha > 0 && rawAlpha <= 180) ? rawAlpha : BIM_BEND_ANGLE_DEG;
+        if (!(rOC > 0)) return 0;
+        return Math.PI * rOC * alpha / 180;
+    }
+
+    function syncAutoAxisLength() {
+        const type = typeSelect.value;
+        const auto = isAutoAxisType(type);
+        autoLengthGroup.style.display = auto ? 'flex' : 'none';
+        if (!auto) {
+            autoLengthInput.value = '';
+            return;
+        }
+        const length = autoAxisLengthMm(paramValues);
+        autoLengthInput.value = length > 0 ? String(Math.round(length * 10) / 10) : '';
+    }
+
+    function fieldValue(field) {
+        const saved = paramValues[field.key];
+        if (saved !== undefined && saved !== '') return saved;
+        return field.def;
+    }
+
+    // renderParamFields — поля выбранного типа: подписи и диапазоны из палитры,
+    // обязательные помечаются «*» (как в карточке свойств order.js).
+    function renderParamFields() {
+        const cfg = typeConfig();
+        fieldsHost.innerHTML = '';
+        cfg.fields.forEach(field => {
+            const group = document.createElement('div');
+            group.className = 'bim-form-group';
+
+            const label = document.createElement('label');
+            label.className = 'bim-label';
+            label.setAttribute('for', `param-${field.key}`);
+            label.textContent = field.required ? `${field.label} *` : field.label;
+
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.className = 'bim-input';
+            input.id = `param-${field.key}`;
+            input.min = String(field.min);
+            input.max = String(field.max);
+            input.step = 'any';
+            input.placeholder = `${field.min}–${field.max}`;
+            input.value = fieldValue(field);
+            input.title = `Допустимый диапазон: ${field.min}–${field.max}`;
+            input.addEventListener('input', () => {
+                paramValues[field.key] = input.value;
+                syncAutoAxisLength();
+            });
+
+            group.appendChild(label);
+            group.appendChild(input);
+            fieldsHost.appendChild(group);
+        });
+
+        const fieldTitles = cfg.fields.map(field => field.key);
+        paramsHint.textContent = `Параметры типа «${cfg.label}»: ${fieldTitles.join(', ')}. ` +
+            'Поля со * обязательны. Размеры в мм, угол в градусах.';
+        syncAutoAxisLength();
+    }
+
     btnToggleParams.addEventListener('click', () => {
         paramsPanel.classList.toggle('active');
     });
 
-    // Обновление полей при смене типа
-    function updateParamFields() {
-        paramHeightGroup.style.display = isRectType(typeSelect.value) ? 'flex' : 'none';
-    }
-    typeSelect.addEventListener('change', updateParamFields);
-    updateParamFields();
+    typeSelect.addEventListener('change', renderParamFields);
+    renderParamFields();
 
     // ==========================================
-    // 3. Чат распознавания промпта (POST /api/bim/parse-prompt)
+    // 4. Чат распознавания промпта (POST /api/bim/parse-prompt)
     // ==========================================
 
     // Функция добавления сообщения в чат
@@ -86,7 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!res.ok) throw new Error("Ошибка сервера");
             const data = await res.json();
-            
+
             loadingMsg.remove();
 
             // Выводим живое сообщение от ИИ
@@ -96,59 +309,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Выводим уточнения, если они есть
             if (data.clarifications && data.clarifications.length > 0) {
-                const clarText = Array.isArray(data.clarifications) 
-                    ? data.clarifications.join("\n") 
+                const clarText = Array.isArray(data.clarifications)
+                    ? data.clarifications.join("\n")
                     : data.clarifications;
-                
+
                 if (!data.message || !clarText.includes(data.message)) {
                     addChatMessage(clarText, 'bot');
                 }
             }
 
-            // Обрабатываем параметры (даже если они частичные)
+            // Тип из палитры + параметры этого типа (сервер уже отфильтровал ключи)
             let hasParams = false;
-            let parsedType = data.type;
+            if (data.type && BIM_TYPE_CONFIG[data.type]) {
+                typeSelect.value = data.type;
+                hasParams = true;
+            }
+
             const p = data.params || {};
-
-            if (parsedType) {
-                if (parsedType === 'elbow') {
-                    parsedType = p.width ? 'rect-elbow' : 'round-elbow';
-                } else if (parsedType === 'tee') {
-                    parsedType = p.width ? 'rect-tee' : 'round-tee';
-                }
-
-                // Заполняем тип
-                typeSelect.value = parsedType;
-                updateParamFields();
-                hasParams = true; // Тип распознан
-            }
-
-            // Заполняем поля, если ИИ их вернул
-            if (p.diameter !== undefined && p.diameter !== null) {
-                dInput.value = p.diameter;
+            Object.keys(p).forEach(key => {
+                if (p[key] === undefined || p[key] === null) return;
+                paramValues[key] = p[key];
                 hasParams = true;
-            }
-            if (p.width !== undefined && p.width !== null) {
-                dInput.value = p.width;
-                hasParams = true;
-            }
-            if (p.height !== undefined && p.height !== null) {
-                hInput.value = p.height;
-                hasParams = true;
-            }
-            if (p.length !== undefined && p.length !== null) {
-                lInput.value = p.length;
-                hasParams = true;
-            }
-            if (p.thickness !== undefined && p.thickness !== null) {
-                thicknessInput.value = p.thickness;
-                hasParams = true;
-            }
+            });
 
-            currentParams = p;
-
-            // Автоматически открываем настройки, если распознан хотя бы тип или параметры
             if (hasParams) {
+                renderParamFields();
+                // Автоматически открываем настройки, если распознан тип или параметры
                 paramsPanel.classList.add('active');
             }
 
@@ -176,40 +362,64 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // ==========================================
-    // 4. Генерация IFC (POST /api/bim/generate) и 3D-превью (POST /api/bim/preview)
+    // 5. Генерация IFC (POST /api/bim/generate) и 3D-превью (POST /api/bim/preview)
     // ==========================================
     let progressInterval;
 
+    // collectParams — параметры формы: числа по ключам палитры + проверка
+    // обязательности и диапазонов (те же, что в schemas.py генератора).
+    // Возвращает { params } либо { error }.
+    function collectParams() {
+        const type = typeSelect.value;
+        const cfg = BIM_TYPE_CONFIG[type];
+        const params = {};
+        const missing = [];
+        const invalid = [];
+
+        cfg.fields.forEach(field => {
+            const raw = String(fieldValue(field)).trim().replace(',', '.');
+            if (raw === '') {
+                if (field.required) missing.push(field.key);
+                return;
+            }
+            const value = Number(raw);
+            if (!isFinite(value)) {
+                invalid.push(`${field.key} — не число`);
+                return;
+            }
+            if (value < field.min || value > field.max) {
+                invalid.push(`${field.key} — ${field.min}–${field.max} мм`);
+                return;
+            }
+            if (value === 0 && !field.allowZero) {
+                if (field.required) missing.push(field.key);
+                return;
+            }
+            params[field.key] = value;
+        });
+
+        if (missing.length) {
+            return { error: `Заполните обязательные параметры: ${missing.join(', ')}` };
+        }
+        if (invalid.length) {
+            return { error: `Проверьте диапазоны: ${invalid.join('; ')}` };
+        }
+        return { params };
+    }
+
     btnGenerate.addEventListener('click', () => {
         const type = typeSelect.value;
-        
-        // Проверяем и корректируем толщину
-        let thicknessVal = parseFloat(thicknessInput.value);
-        if (isNaN(thicknessVal) || thicknessVal < 0.4 || thicknessVal > 2.0) {
-            thicknessVal = 0.7;
-            thicknessInput.value = 0.7;
-            if (typeof showNotification === 'function') {
-                showNotification("Толщина металла должна быть от 0.4 до 2.0 мм. Установлено 0.7 мм.", "info");
-            }
+        const collected = collectParams();
+        if (collected.error) {
+            if (typeof showNotification === 'function') showNotification(collected.error, "error");
+            paramsPanel.classList.add('active');
+            return;
         }
-
-        const params = {
-            thickness: thicknessVal,
-            material: "galvanized"
-        };
-
-        if (isRectType(type)) {
-            params.width = parseFloat(dInput.value) || 400;
-            params.height = parseFloat(hInput.value) || 200;
-        } else {
-            params.diameter = parseFloat(dInput.value) || 315;
-        }
-        
-        params.length = parseFloat(lInput.value) || 1500;
+        const params = collected.params;
 
         progressContainer.classList.add('active');
         progressBar.value = 0;
-        
+
         let fakeProgress = 0;
         clearInterval(progressInterval);
         progressInterval = setInterval(() => {
@@ -227,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
         xhr.onload = async () => {
             clearInterval(progressInterval);
             progressBar.value = 100;
-            
+
             if (xhr.status === 200) {
                 const blob = xhr.response;
                 const url = window.URL.createObjectURL(blob);
@@ -238,9 +448,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 a.click();
                 a.remove();
                 window.URL.revokeObjectURL(url);
-                
+
                 try {
-                    document.getElementById('preview').src = '';
+                    const preview = document.getElementById('preview');
+                    if (preview && preview.src && preview.src.startsWith('blob:')) {
+                        window.URL.revokeObjectURL(preview.src);
+                    }
+                    if (preview) preview.src = '';
                     const glbRes = await fetch('/api/bim/preview', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -249,17 +463,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (glbRes.ok) {
                         const glbBlob = await glbRes.blob();
                         const glbUrl = URL.createObjectURL(glbBlob);
-                        document.getElementById('preview').src = glbUrl;
+                        if (preview) preview.src = glbUrl;
                     }
                 } catch (e) {
                     console.error("Не удалось загрузить 3D-превью", e);
                 }
 
                 if (typeof showNotification === 'function') showNotification("IFC успешно сгенерирован!", "success");
-                
+
             } else {
                 let errorMsg = "Ошибка генерации IFC. Проверьте параметры.";
-                
+
                 if (xhr.response) {
                     try {
                         const text = await xhr.response.text();
@@ -271,13 +485,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     } catch (e) {}
                 }
-                
+
                 if (typeof showNotification === 'function') showNotification(errorMsg, "error");
             }
-            
-            setTimeout(() => { 
+
+            setTimeout(() => {
                 progressContainer.classList.remove('active');
-                progressBar.value = 0; 
+                progressBar.value = 0;
             }, 1000);
         };
 
@@ -291,3 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
         xhr.send(JSON.stringify({ type, params }));
     });
 });
+
+
+
+

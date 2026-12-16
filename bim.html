@@ -138,6 +138,12 @@
       color: var(--text-muted);
       font-weight: 500;
     }
+    .bim-params-hint {
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      min-height: 1em;
+    }
 
     /* Правая колонка с превью */
     .bim-preview-panel {
@@ -287,43 +293,36 @@
 
         <!-- Скрытая панель параметров -->
         <div id="bim-params-panel" class="bim-params-panel">
-          <div class="bim-inputs-wrapper" style="grid-template-columns: 1fr 1fr 1fr 1fr;">
+          <div class="bim-inputs-wrapper" style="grid-template-columns: 1fr 1fr;">
               <div class="bim-form-group">
-                  <label class="bim-label">Тип</label>
+                  <label class="bim-label" for="param-type">Тип детали</label>
                   <select id="param-type" class="bim-select">
-                    <option value="round-duct">Воздуховод круглый</option>
-                    <option value="rect-duct">Воздуховод прямоугольный</option>
-                    <option value="round-elbow">Отвод круглый</option>
-                    <option value="rect-elbow">Отвод прямоугольный</option>
-                    <option value="round-tee">Тройник круглый</option>
-                    <option value="rect-tee">Тройник прямоугольный</option>
-                    <option value="reducer">Переход</option>
-                    <option value="adapter">Адаптер</option>
-                    <option value="plug">Заглушка</option>
+                    <option value="cylinder">Воздуховод круглый</option>
+                    <option value="rect">Воздуховод прямоугольный</option>
+                    <option value="elbow_exact">Отвод круглый</option>
+                    <option value="elbow_rect">Отвод прямоугольный</option>
+                    <option value="adapter_rect">Переход с круглого на прямоугольный</option>
+                    <option value="adapter_round">Переход круглый</option>
+                    <option value="tee">Тройник круглый</option>
+                    <option value="tee_rect">Тройник прямоугольный</option>
+                    <option value="cross">Крестовина круглая</option>
+                    <option value="cross_rect">Крестовина прямоугольная</option>
+                    <option value="duck">Утка круглая</option>
+                    <option value="cap">Заглушка круглая</option>
+                    <option value="hood">Зонт вытяжной</option>
                   </select>
               </div>
-              
-              <div class="bim-form-group">
-                  <label class="bim-label">Диаметр / Ширина (мм)</label>
-                  <input type="number" id="param-d" class="bim-input" value="315">
-              </div>
-
-              <div class="bim-form-group" id="param-height-group" style="display: none;">
-                  <label class="bim-label">Высота сечения (мм)</label>
-                  <input type="number" id="param-h" class="bim-input" value="200">
-              </div>
-              
-              <div class="bim-form-group">
-                  <label class="bim-label">Длина / Радиус (мм)</label>
-                  <input type="number" id="param-l" class="bim-input" value="1500">
-              </div>
-
-              <div class="bim-form-group">
-                  <label class="bim-label">Толщина металла (мм)</label>
-                  <input type="number" id="param-thickness" class="bim-input" value="0.7" step="0.1" min="0.4" max="2.0">
+              <div class="bim-form-group" id="param-auto-length-group" style="display: none;">
+                  <label class="bim-label" for="param-auto-length">Длина осевой линии L, мм</label>
+                  <input type="number" id="param-auto-length" class="bim-input" readonly disabled placeholder="—"
+                         title="Считается по геометрии гиба: L = π · R_oc · alpha / 180°.">
               </div>
           </div>
-          
+
+          <!-- Поля параметров выбранного типа строит bim.js по ключам палитры -->
+          <div id="bim-param-fields" class="bim-inputs-wrapper"></div>
+          <p id="bim-params-hint" class="bim-params-hint"></p>
+
           <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
               <button id="btn-generate" class="btn btn-primary">Сгенерировать IFC</button>
           </div>
